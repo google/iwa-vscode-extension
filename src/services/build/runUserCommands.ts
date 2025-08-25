@@ -37,12 +37,15 @@ function runNpmScript(scriptName: string, terminalName: string) {
     for (const terminal of activeTerminals) {
         if (terminal.name === terminalName) {
             terminal.show();
-            terminal.sendText(scriptName);
+            terminal.sendText(`cd "${workspacePath}" && ${scriptName}`);
             return;
         }
     }
 
-    const terminal = vscode.window.createTerminal(terminalName);
+    const terminal = vscode.window.createTerminal({
+        name: terminalName,
+        cwd: workspacePath,
+    });
     terminal.show();
     terminal.sendText(scriptName);
 }
@@ -50,7 +53,7 @@ function runNpmScript(scriptName: string, terminalName: string) {
 function runDevServerCommand() {
     const devScriptName = vscode.workspace
         .getConfiguration('iwa-studio')
-        .get<string>('devServerScript', 'dev');
+        .get<string>('devServerScript', 'npm run dev');
 
     runNpmScript(devScriptName, `IWA Studio: ${devScriptName}`);
 }
@@ -65,7 +68,7 @@ async function runBuildCommand(keyManager: keyManagerService) {
 
     const buildScriptName = vscode.workspace
         .getConfiguration('iwa-studio')
-        .get<string>('buildScript', 'build');
+        .get<string>('buildScript', 'npm run build');
 
     runNpmScript(buildScriptName, `IWA Studio: ${buildScriptName}`);
 }

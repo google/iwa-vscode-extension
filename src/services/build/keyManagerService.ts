@@ -36,7 +36,7 @@ export class keyManagerService {
 
         if (!keyFilename) {
             vscode.window.showErrorMessage(
-                "It seems you don't have your private key name specified, visit extension settings to update it."
+                "IWA Studio: Private key name not specified, visit extension settings to update it."
             );
             return false;
         }
@@ -129,7 +129,7 @@ export class keyManagerService {
                 Buffer.from(newContent)
             );
             vscode.window.showInformationMessage(
-                'Successfully added *.pem to .gitignore.'
+                'IWA Studio: Successfully added *.pem to .gitignore.'
             );
         }
     }
@@ -175,7 +175,6 @@ export class keyManagerService {
         let filename = await vscode.window.showInputBox({
             title: 'Enter your encrypted key filename',
             value: 'encrypted_key.pem',
-            placeHolder: 'encrypted_key.pem',
         });
 
         if (!filename) {
@@ -208,11 +207,13 @@ export class keyManagerService {
 
         const workspacePath = checkWorkspaceOpened();
         if (!workspacePath) {
+            vscode.window.showErrorMessage("IWA Studio: Key generation cancelled");
             return;
         }
 
         const keyFilename = await this.getKeyFilename(workspacePath);
         if (!keyFilename) {
+            vscode.window.showErrorMessage("IWA Studio: Key generation cancelled");
             return;
         }
 
@@ -299,9 +300,7 @@ export class keyManagerService {
             await this.generateAndEncryptPrivateKey();
             return true;
         } else if (result === choices[1]) {
-            await vscode.commands.executeCommand(
-                'iwa-studio.openIntegrationTemplate'
-            );
+            await this.openKeyIntegrationTemplate();
             return false;
         } else {
             return false;
@@ -314,14 +313,9 @@ export class keyManagerService {
             'iwa-studio.generateKey',
             () => this.offerKeyGeneration()
         );
-        const templateDisposable = vscode.commands.registerCommand(
-            'iwa-studio.openIntegrationTemplate',
-            () => this.openKeyIntegrationTemplate()
-        );
 
         this.context.subscriptions.push(
             generationDisposable,
-            templateDisposable
         );
     }
 }
