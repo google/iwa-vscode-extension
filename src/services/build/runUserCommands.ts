@@ -15,8 +15,9 @@
  */
 
 import * as vscode from "vscode";
-import { verifyNpmInstalled, checkWorkspaceOpened } from "../global/helpers";
-import { keyManagerService } from "./keyManagerService";
+import { verifyNpmInstalled, checkWorkspaceOpened, checkPrivateKey } from "../global/helpers";
+import { CONFIG_BUILD_COMMAND, CONFIG_DEV_COMMAND, CONFIG_SECTION } from "../global/constants";
+import { KeyManagerController } from "../keyManagement/keyManagerController";
 /**
  * A generic helper function to run an npm script in a dedicated terminal.
  * It checks for a valid workspace and npm installation.
@@ -52,14 +53,14 @@ function runNpmScript(scriptName: string, terminalName: string) {
 
 function runDevServerCommand() {
     const devScriptName = vscode.workspace
-        .getConfiguration("iwa-studio")
-        .get<string>("devServerScript", "npm run dev");
+        .getConfiguration(CONFIG_SECTION)
+        .get<string>(CONFIG_DEV_COMMAND, "npm run dev");
 
     runNpmScript(devScriptName, `IWA Studio: Dev Script`);
 }
 
-async function runBuildCommand(keyManager: keyManagerService) {
-    if (!(await keyManager.checkPrivateKey())) {
+async function runBuildCommand(keyManager: KeyManagerController) {
+    if (!await checkPrivateKey()) {
         const proceedWithBuild = await keyManager.offerKeyGeneration();
         if (!proceedWithBuild) {
             return;
@@ -67,23 +68,23 @@ async function runBuildCommand(keyManager: keyManagerService) {
     }
 
     const buildScriptName = vscode.workspace
-        .getConfiguration("iwa-studio")
-        .get<string>("buildScript", "npm run build");
+        .getConfiguration(CONFIG_SECTION)
+        .get<string>(CONFIG_BUILD_COMMAND, "npm run build");
 
     runNpmScript(buildScriptName, `IWA Studio: Build Script`);
 }
 
 export function registerWorkflowCommands(
     context: vscode.ExtensionContext,
-    keyManager: keyManagerService
+    keyManager: KeyManagerController
 ) {
     const devServerDisposable = vscode.commands.registerCommand(
-        "iwa-studio.runDevServer",
+        `${CONFIG_SECTION}.runDevServer`,
         runDevServerCommand
     );
 
     const buildDisposable = vscode.commands.registerCommand(
-        "iwa-studio.runBuild",
+        `${CONFIG_SECTION}.runBuild`,
         () => runBuildCommand(keyManager)
     );
 

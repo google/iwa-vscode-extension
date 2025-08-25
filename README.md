@@ -25,7 +25,7 @@ Access these commands from the VS Code Command Palette (`Ctrl+Shift+P` or `Cmd+S
   [GoogleChromeLabs/iwa-project-templates](https://github.com/GoogleChromeLabs/iwa-project-templates)
   repository. This gives you a ready-to-use foundation for your app.
 
-- **IWA Studio: Generate Private Key**: This command either opens a template for creating a custom signing system or generates a passphrase-encrypted  ed25519 key.
+- **IWA Studio: Generate Private Key**: This command either opens a template for creating a custom signing system or generates a passphrase-encrypted ed25519 private key.
 
 ## Extension Settings
 

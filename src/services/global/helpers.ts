@@ -16,13 +16,14 @@
 
 import * as vscode from "vscode";
 import * as shell from "shelljs";
+import { CONFIG_KEY_PRIVATE_KEY, CONFIG_SECTION } from "./constants";
 
 export function changeWorkspace(path: string) {
     let uri = vscode.Uri.file(path);
-    vscode.commands.executeCommand('vscode.openFolder', uri);
+    vscode.commands.executeCommand("vscode.openFolder", uri);
 }
 
-export function verifyNpmInstalled() {
+export function verifyNpmInstalled(): boolean {
     if (!shell.which("npm")) {
         vscode.window.showErrorMessage(
             "IWA Studio: This command requires npm. Install npm at https://www.npmjs.com/"
@@ -44,3 +45,20 @@ export function checkWorkspaceOpened() {
 
     return workspacePath;
 }
+
+export async function checkPrivateKey(): Promise<boolean> {
+        const keyFilename = vscode.workspace
+            .getConfiguration(CONFIG_SECTION)
+            .get<string>(CONFIG_KEY_PRIVATE_KEY);
+
+        if (!keyFilename) {
+            vscode.window.showErrorMessage(
+                "IWA Studio: Private key name not specified, visit extension settings to update it."
+            );
+            return false;
+        }
+
+        const result = await vscode.workspace.findFiles(keyFilename);
+
+        return result.length > 0;
+    }
