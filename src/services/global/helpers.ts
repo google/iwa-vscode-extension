@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-import * as vscode from 'vscode';
-import * as shell from 'shelljs';
+import * as vscode from "vscode";
+import * as shell from "shelljs";
 
 export function changeWorkspace(path: string) {
     let uri = vscode.Uri.file(path);
@@ -25,9 +25,9 @@ export function changeWorkspace(path: string) {
 export function verifyNpmInstalled() {
     if (!shell.which('npm')) {
         vscode.window.showErrorMessage(
-            'IWA Studio: This command requires npm. Install npm at https://www.npmjs.com/'
+            "IWA Studio: This command requires npm. Install npm at https://www.npmjs.com/"
         );
-        return undefined;
+        return false;
     }
 
     return true;
