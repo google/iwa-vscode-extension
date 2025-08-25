@@ -46,27 +46,41 @@ export function checkWorkspaceOpened() {
     return workspacePath;
 }
 
-export async function checkPrivateKey(): Promise<boolean|null> {
+export async function checkPrivateKey(): Promise<boolean | null> {
+  const openSettingsAction = 'Open Settings';
+  const keyFilename = vscode.workspace
+    .getConfiguration(CONFIG_SECTION)
+    .get<string>(CONFIG_KEY_PRIVATE_KEY);
 
-    const openSettingsAction = "Open Settings";
-    const keyFilename = vscode.workspace
-        .getConfiguration(CONFIG_SECTION)
-        .get<string>(CONFIG_KEY_PRIVATE_KEY);
+  if (!keyFilename) {
+    const actionResult = await vscode.window.showErrorMessage(
+      'IWA Studio: Private key name not specified, visit extension settings to update it.',
+      openSettingsAction
+    );
 
-    if (!keyFilename) {
-        const actionResult = await vscode.window.showErrorMessage(
-            "IWA Studio: Private key name not specified, visit extension settings to update it.",
-            openSettingsAction
-        );
-
-        if(actionResult === openSettingsAction){
-            vscode.commands.executeCommand('workbench.action.openWorkspaceSettings', CONFIG_SECTION);
-        }
-
-        return null;
+    if (actionResult === openSettingsAction) {
+      vscode.commands.executeCommand(
+        'workbench.action.openWorkspaceSettings',
+        CONFIG_SECTION
+      );
     }
 
-    const result = await vscode.workspace.findFiles(keyFilename);
+    return null;
+  }
 
-    return result.length > 0;
+  const workspaceFolders = vscode.workspace.workspaceFolders;
+  if (!workspaceFolders) {
+    vscode.window.showErrorMessage('No workspace folder is open.');
+    return null;
+  }
+  const workspaceRoot = workspaceFolders[0].uri;
+  const fileUri = vscode.Uri.joinPath(workspaceRoot, keyFilename);
+
+  try {
+    await vscode.workspace.fs.stat(fileUri);
+    return true;
+  } catch (error) {
+    vscode.window.showErrorMessage(`IWA Studio: Could not locate private key file, error: ${error}`);
+    return null;
+  }
 }
