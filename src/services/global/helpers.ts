@@ -46,19 +46,27 @@ export function checkWorkspaceOpened() {
     return workspacePath;
 }
 
-export async function checkPrivateKey(): Promise<boolean> {
-        const keyFilename = vscode.workspace
-            .getConfiguration(CONFIG_SECTION)
-            .get<string>(CONFIG_KEY_PRIVATE_KEY);
+export async function checkPrivateKey(): Promise<boolean|null> {
 
-        if (!keyFilename) {
-            vscode.window.showErrorMessage(
-                "IWA Studio: Private key name not specified, visit extension settings to update it."
-            );
-            return false;
+    const openSettingsAction = "Open Settings";
+    const keyFilename = vscode.workspace
+        .getConfiguration(CONFIG_SECTION)
+        .get<string>(CONFIG_KEY_PRIVATE_KEY);
+
+    if (!keyFilename) {
+        const actionResult = await vscode.window.showErrorMessage(
+            "IWA Studio: Private key name not specified, visit extension settings to update it.",
+            openSettingsAction
+        );
+
+        if(actionResult === openSettingsAction){
+            vscode.commands.executeCommand('workbench.action.openWorkspaceSettings', CONFIG_SECTION);
         }
 
-        const result = await vscode.workspace.findFiles(keyFilename);
-
-        return result.length > 0;
+        return null;
     }
+
+    const result = await vscode.workspace.findFiles(keyFilename);
+
+    return result.length > 0;
+}

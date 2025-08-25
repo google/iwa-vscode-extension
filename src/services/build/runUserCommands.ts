@@ -60,7 +60,13 @@ function runDevServerCommand() {
 }
 
 async function runBuildCommand(keyManager: KeyManagerController) {
-    if (!await checkPrivateKey()) {
+    const keyCheckResult = await checkPrivateKey();
+
+    if(keyCheckResult === null){
+        return;
+    }
+
+    if(!keyCheckResult){
         const proceedWithBuild = await keyManager.offerKeyGeneration();
         if (!proceedWithBuild) {
             return;
