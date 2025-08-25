@@ -15,10 +15,10 @@
  */
 
 import * as vscode from "vscode";
-import path from "node:path";
 import { KeyGenerationService } from "./keyGeneration";
 import { VSCodeInteractionService } from "./vscodeInteraction";
 import { CONFIG_SECTION, CONFIG_KEY_PRIVATE_KEY } from "../global/constants";
+import { existsSync } from "node:fs";
 
 /**
  * Orchestrates key management tasks by coordinating the interaction service
@@ -39,16 +39,16 @@ export class KeyManagerController {
     public async generateAndEncryptPrivateKey(): Promise<void> {
         const password = await this.interactionService.promptForPassphrase();
         if (password === null) {
-            this.interactionService.showError("Key generation cancelled.");
+            this.interactionService.showError("Key generation cancelled, no passphrase given.");
             return;
         }
 
         const workspaceUri = this.interactionService.getWorkspacePath();
-        if (!workspaceUri) return;
+        if (!workspaceUri) {return;}
 
         const keyFilename = await this.interactionService.promptForKeyFilename(workspaceUri);
         if (!keyFilename) {
-            this.interactionService.showError("Key generation cancelled.");
+            this.interactionService.showError("Key generation cancelled, no filename given.");
             return;
         }
 
@@ -70,9 +70,13 @@ export class KeyManagerController {
 
     public async addPemToGitIgnore(): Promise<void> {
         const workspaceUri = this.interactionService.getWorkspacePath();
-        if (!workspaceUri) return;
+        if (!workspaceUri) {return;}
 
         const gitignoreUri = vscode.Uri.joinPath(workspaceUri, ".gitignore");
+        if(!existsSync(gitignoreUri.fsPath)) {
+            this.interactionService.showWarning(".gitignore not found in workspace, make sure to add *.pem to it");
+            return;
+        }
 
         try {
             let content = "";

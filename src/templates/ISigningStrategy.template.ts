@@ -32,7 +32,6 @@ export class YourCustomSigningStrategy implements ISigningStrategy {
      */
     async getPublicKey(): Promise<KeyObject> {
         // TODO: Replace this placeholder with your public key retrieval logic.
-        console.log('Getting public key (placeholder)...');
         return Promise.reject(new Error('getPublicKey is not implemented.'));
     }
 }

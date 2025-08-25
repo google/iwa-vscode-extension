@@ -19,7 +19,6 @@ import { promisify } from "node:util";
 
 /**
  * Handles the core cryptographic operations.
- * This service is completely decoupled from the VS Code API.
  */
 export class KeyGenerationService {
     private generateKeyPairPromise = promisify(generateKeyPair);

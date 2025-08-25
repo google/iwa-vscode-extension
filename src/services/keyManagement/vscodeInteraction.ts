@@ -43,6 +43,10 @@ export class VSCodeInteractionService {
         vscode.window.showInformationMessage(`IWA Studio: ${message}`);
     }
 
+    public showWarning(message: string){
+        vscode.window.showWarningMessage(`IWA Studio: ${message}`);
+    }
+
     private fileExists(filePath: string): boolean {
         return existsSync(filePath);
     }
@@ -90,8 +94,8 @@ export class VSCodeInteractionService {
             ignoreFocusOut: true,
         });
 
-        if (password === undefined) return null; // User cancelled
-        if (password) return password; // User provided a password
+        if (password === undefined) {return null;} // User cancelled
+        if (password) {return password;} // User provided a password
 
         // User provided an empty string, ask for confirmation
         const choices = ["Yes, create key with no password", "No, let me cancel"];
@@ -135,8 +139,8 @@ export class VSCodeInteractionService {
             placeHolder: "What would you like to do?",
         });
 
-        if (result === choices.generate) return "generate";
-        if (result === choices.template) return "template";
+        if (result === choices.generate) {return "generate";}
+        if (result === choices.template) {return "template";}
         return "cancel";
     }
 }

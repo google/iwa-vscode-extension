@@ -20,6 +20,7 @@ import extract from "extract-zip";
 import path from "path";
 import { pipeline } from "stream/promises";
 import { changeWorkspace, verifyNpmInstalled } from "../global/helpers";
+import { CONFIG_SECTION } from "../global/constants";
 
 const config = {
     bundlers: {
@@ -320,7 +321,7 @@ async function createNewIWA() {
 }
 
 export function registerCreateNewCommand(context: vscode.ExtensionContext) {
-    const disposable = vscode.commands.registerCommand("iwa-studio.createNew", async () => {
+    const disposable = vscode.commands.registerCommand(`${CONFIG_SECTION}.createNew`, async () => {
         await createNewIWA();
     });
 
