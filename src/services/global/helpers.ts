@@ -14,21 +14,33 @@
  * limitations under the License.
  */
 
-import * as vscode from "vscode";
-import * as shell from "shelljs";
+import * as vscode from 'vscode';
+import * as shell from 'shelljs';
 
 export function changeWorkspace(path: string) {
     let uri = vscode.Uri.file(path);
-    vscode.commands.executeCommand("vscode.openFolder", uri);
+    vscode.commands.executeCommand('vscode.openFolder', uri);
 }
 
-export function verifyNpmInstalled(): boolean {
-    if (!shell.which("npm")) {
+export function verifyNpmInstalled() {
+    if (!shell.which('npm')) {
         vscode.window.showErrorMessage(
-            "IWA Studio: This command requires npm. Install npm at https://www.npmjs.com/",
+            'IWA Studio: This command requires npm. Install npm at https://www.npmjs.com/'
         );
-        return false;
+        return undefined;
     }
 
     return true;
+}
+
+export function checkWorkspaceOpened() {
+    const workspacePath = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
+    if (!workspacePath) {
+        vscode.window.showErrorMessage(
+            'No workspace detected. Please open your IWA project folder.'
+        );
+        return;
+    }
+
+    return workspacePath;
 }

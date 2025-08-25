@@ -14,67 +14,75 @@
  * limitations under the License.
  */
 
-import * as vscode from "vscode";
-import { verifyNpmInstalled } from "../global/helpers";
+import * as vscode from 'vscode';
+import { verifyNpmInstalled, checkWorkspaceOpened } from '../global/helpers';
+import { keyManagerService } from './keyManagerService';
 /**
  * A generic helper function to run an npm script in a dedicated terminal.
  * It checks for a valid workspace and npm installation.
  */
 function runNpmScript(scriptName: string, terminalName: string) {
-    if (!verifyNpmInstalled()) {
+    if(!verifyNpmInstalled()){
         return;
-    }
+    };
 
-    const workspacePath = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
+    const workspacePath = checkWorkspaceOpened();
     if (!workspacePath) {
-        vscode.window.showErrorMessage(
-            "No workspace detected. Please open your IWA project folder.",
-        );
         return;
     }
-
-    const activeTerminals = vscode.window.terminals;
 
     //If a previous terminal from this command is opened, reuse it
+    const activeTerminals = vscode.window.terminals;
+
     for (const terminal of activeTerminals) {
         if (terminal.name === terminalName) {
             terminal.show();
-            terminal.sendText(`(cd "${workspacePath}" && ${scriptName})`);
+            terminal.sendText(scriptName);
             return;
         }
     }
 
-    const terminal = vscode.window.createTerminal({
-        name: terminalName,
-        cwd: workspacePath,
-    });
-
+    const terminal = vscode.window.createTerminal(terminalName);
     terminal.show();
     terminal.sendText(scriptName);
 }
 
 function runDevServerCommand() {
     const devScriptName = vscode.workspace
-        .getConfiguration("iwa-studio")
-        .get<string>("devServerScript", "npm run dev");
+        .getConfiguration('iwa-studio')
+        .get<string>('devServerScript', 'dev');
 
-    runNpmScript(devScriptName, `IWA Studio: Dev Script`);
+    runNpmScript(devScriptName, `IWA Studio: ${devScriptName}`);
 }
 
-async function runBuildCommand() {
+async function runBuildCommand(keyManager: keyManagerService) {
+    if (!(await keyManager.checkPrivateKey())) {
+        const proceedWithBuild = await keyManager.offerKeyGeneration();
+        if (!proceedWithBuild) {
+            return;
+        }
+    }
+
     const buildScriptName = vscode.workspace
-        .getConfiguration("iwa-studio")
-        .get<string>("buildScript", "npm run build");
+        .getConfiguration('iwa-studio')
+        .get<string>('buildScript', 'build');
 
-    runNpmScript(buildScriptName, `IWA Studio: Build Script`);
+    runNpmScript(buildScriptName, `IWA Studio: ${buildScriptName}`);
 }
 
-export function registerWorkflowCommands(context: vscode.ExtensionContext) {
+export function registerWorkflowCommands(
+    context: vscode.ExtensionContext,
+    keyManager: keyManagerService
+) {
     const devServerDisposable = vscode.commands.registerCommand(
-        "iwa-studio.runDevServer",
-        runDevServerCommand,
+        'iwa-studio.runDevServer',
+        runDevServerCommand
     );
-    const buildDisposable = vscode.commands.registerCommand("iwa-studio.runBuild", runBuildCommand);
+
+    const buildDisposable = vscode.commands.registerCommand(
+        'iwa-studio.runBuild',
+        () => runBuildCommand(keyManager)
+    );
 
     context.subscriptions.push(devServerDisposable, buildDisposable);
 }
