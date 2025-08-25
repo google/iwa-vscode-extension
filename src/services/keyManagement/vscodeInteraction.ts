@@ -71,6 +71,7 @@ export class VSCodeInteractionService {
         });
 
         if (!filename) {
+            this.showError("Key generation cancelled, no filename given.");
             return undefined; // User cancelled
         }
 
@@ -94,7 +95,9 @@ export class VSCodeInteractionService {
             ignoreFocusOut: true,
         });
 
-        if (password === undefined) {return null;} // User cancelled
+        if (password === undefined) {
+            this.showError("Key generation cancelled, no passphrase given.");
+            return null;} // User cancelled
         if (password) {return password;} // User provided a password
 
         // User provided an empty string, ask for confirmation

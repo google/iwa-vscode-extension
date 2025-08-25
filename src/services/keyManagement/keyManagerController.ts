@@ -38,19 +38,13 @@ export class KeyManagerController {
 
     public async generateAndEncryptPrivateKey(): Promise<void> {
         const password = await this.interactionService.promptForPassphrase();
-        if (password === null) {
-            this.interactionService.showError("Key generation cancelled, no passphrase given.");
-            return;
-        }
+        if (password === null) {return;}
 
         const workspaceUri = this.interactionService.getWorkspacePath();
         if (!workspaceUri) {return;}
 
         const keyFilename = await this.interactionService.promptForKeyFilename(workspaceUri);
-        if (!keyFilename) {
-            this.interactionService.showError("Key generation cancelled, no filename given.");
-            return;
-        }
+        if (!keyFilename) {return;}
 
         try {
             const privateKeyData = await this.keyGenService.createPrivateKey(password);
