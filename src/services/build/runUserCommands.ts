@@ -22,7 +22,7 @@ import { keyManagerService } from './keyManagerService';
  * It checks for a valid workspace and npm installation.
  */
 function runNpmScript(scriptName: string, terminalName: string) {
-    if(!verifyNpmInstalled()){
+    if (!verifyNpmInstalled()) {
         return;
     };
 
@@ -37,7 +37,7 @@ function runNpmScript(scriptName: string, terminalName: string) {
     for (const terminal of activeTerminals) {
         if (terminal.name === terminalName) {
             terminal.show();
-            terminal.sendText(`cd "${workspacePath}" && ${scriptName}`);
+            terminal.sendText(`(cd "${workspacePath}" && ${scriptName})`);
             return;
         }
     }
@@ -55,7 +55,7 @@ function runDevServerCommand() {
         .getConfiguration('iwa-studio')
         .get<string>('devServerScript', 'npm run dev');
 
-    runNpmScript(devScriptName, `IWA Studio: ${devScriptName}`);
+    runNpmScript(devScriptName, `IWA Studio: Dev Script`);
 }
 
 async function runBuildCommand(keyManager: keyManagerService) {
@@ -67,10 +67,10 @@ async function runBuildCommand(keyManager: keyManagerService) {
     }
 
     const buildScriptName = vscode.workspace
-        .getConfiguration('iwa-studio')
-        .get<string>('buildScript', 'npm run build');
+        .getConfiguration("iwa-studio")
+        .get<string>("buildScript", "npm run build");
 
-    runNpmScript(buildScriptName, `IWA Studio: ${buildScriptName}`);
+    runNpmScript(buildScriptName, `IWA Studio: Build Script`);
 }
 
 export function registerWorkflowCommands(
@@ -78,12 +78,12 @@ export function registerWorkflowCommands(
     keyManager: keyManagerService
 ) {
     const devServerDisposable = vscode.commands.registerCommand(
-        'iwa-studio.runDevServer',
+        "iwa-studio.runDevServer",
         runDevServerCommand
     );
 
     const buildDisposable = vscode.commands.registerCommand(
-        'iwa-studio.runBuild',
+        "iwa-studio.runBuild",
         () => runBuildCommand(keyManager)
     );
 

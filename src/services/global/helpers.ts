@@ -23,7 +23,7 @@ export function changeWorkspace(path: string) {
 }
 
 export function verifyNpmInstalled() {
-    if (!shell.which('npm')) {
+    if (!shell.which("npm")) {
         vscode.window.showErrorMessage(
             "IWA Studio: This command requires npm. Install npm at https://www.npmjs.com/"
         );
