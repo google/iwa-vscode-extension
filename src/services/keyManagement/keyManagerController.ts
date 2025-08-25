@@ -18,7 +18,6 @@ import * as vscode from "vscode";
 import { KeyGenerationService } from "./keyGeneration";
 import { VSCodeInteractionService } from "./vscodeInteraction";
 import { CONFIG_SECTION, CONFIG_KEY_PRIVATE_KEY } from "../global/constants";
-import { existsSync } from "node:fs";
 
 /**
  * Orchestrates key management tasks by coordinating the interaction service
@@ -70,7 +69,9 @@ export class KeyManagerController {
         if (!workspaceUri) {return;}
 
         const gitignoreUri = vscode.Uri.joinPath(workspaceUri, ".gitignore");
-        if(!existsSync(gitignoreUri.fsPath)) {
+        try {
+            await vscode.workspace.fs.stat(gitignoreUri);
+        } catch (error) {
             this.interactionService.showWarning(".gitignore not found in workspace, make sure to add *.pem to it");
             return;
         }
