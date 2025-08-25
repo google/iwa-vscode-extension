@@ -22,7 +22,24 @@ import { promisify } from "node:util";
  */
 export class KeyGenerationService {
     private generateKeyPairPromise = promisify(generateKeyPair);
-    public async createPrivateKey(passphrase: string): Promise<string> {
+    public async createPrivateKey(passphrase: string, keyType: "ed25519" | "p-256"): Promise<string> {
+        if (keyType === "p-256") {
+            const { privateKey } = await this.generateKeyPairPromise("ec", {
+                namedCurve: "P-256",
+                publicKeyEncoding: {
+                    type: "spki",
+                    format: "pem",
+                },
+                privateKeyEncoding: {
+                    type: "pkcs8",
+                    format: "pem",
+                    cipher: "aes-256-cbc",
+                    passphrase: passphrase,
+                },
+            });
+            return privateKey;
+        }
+
         const { privateKey } = await this.generateKeyPairPromise("ed25519", {
             publicKeyEncoding: {
                 type: "spki",

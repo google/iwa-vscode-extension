@@ -37,6 +37,9 @@ export class KeyManagerController {
     }
 
     public async generateAndEncryptPrivateKey(): Promise<void> {
+        const keyType = await this.interactionService.promptForKeyType();
+        if (!keyType) {return;}
+
         const password = await this.interactionService.promptForPassphrase();
         if (password === null) {return;}
 
@@ -47,7 +50,7 @@ export class KeyManagerController {
         if (!keyFilename) {return;}
 
         try {
-            const privateKeyData = await this.keyGenService.createPrivateKey(password);
+            const privateKeyData = await this.keyGenService.createPrivateKey(password, keyType);
             const fileUri = vscode.Uri.joinPath(workspaceUri, keyFilename);
             await vscode.workspace.fs.writeFile(fileUri, Buffer.from(privateKeyData));
             this.interactionService.showInfo(`Encrypted key saved at: ${fileUri.fsPath}`);

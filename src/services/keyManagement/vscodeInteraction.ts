@@ -87,6 +87,25 @@ export class VSCodeInteractionService {
         return filename;
     }
 
+    public async promptForKeyType(): Promise<"ed25519" | "p-256" | null> {
+        const keyTypes = ["ed25519", "p-256"];
+        const result = await vscode.window.showQuickPick(keyTypes, {
+            title: "Select the type of key to generate",
+            canPickMany: false,
+            ignoreFocusOut: true,
+        });
+
+        if (result === "ed25519") {
+            return "ed25519";
+        }
+
+        if (result === "p-256") {
+            return "p-256";
+        }
+
+        return null;
+    }
+
     public async promptForPassphrase(): Promise<string | null> {
         const password = await vscode.window.showInputBox({
             title: "Provide a strong password to encrypt your private key (optional)",
