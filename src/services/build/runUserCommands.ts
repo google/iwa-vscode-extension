@@ -14,9 +14,9 @@
  * limitations under the License.
  */
 
-import * as vscode from 'vscode';
-import { verifyNpmInstalled, checkWorkspaceOpened } from '../global/helpers';
-import { keyManagerService } from './keyManagerService';
+import * as vscode from "vscode";
+import { verifyNpmInstalled, checkWorkspaceOpened } from "../global/helpers";
+import { keyManagerService } from "./keyManagerService";
 /**
  * A generic helper function to run an npm script in a dedicated terminal.
  * It checks for a valid workspace and npm installation.
@@ -52,8 +52,8 @@ function runNpmScript(scriptName: string, terminalName: string) {
 
 function runDevServerCommand() {
     const devScriptName = vscode.workspace
-        .getConfiguration('iwa-studio')
-        .get<string>('devServerScript', 'npm run dev');
+        .getConfiguration("iwa-studio")
+        .get<string>("devServerScript", "npm run dev");
 
     runNpmScript(devScriptName, `IWA Studio: Dev Script`);
 }
