@@ -17,7 +17,7 @@
 import * as vscode from "vscode";
 import { KeyGenerationService } from "./keyGeneration";
 import { VSCodeInteractionService } from "./vscodeInteraction";
-import { CONFIG_SECTION, CONFIG_KEY_PRIVATE_KEY } from "../global/constants";
+import { CONFIG_SECTION, CONFIG_KEY_PRIVATE_KEY, CREATE_NEW_COMMAND, GENERATE_KEY_COMMAND } from "../global/constants";
 
 /**
  * Orchestrates key management tasks by coordinating the interaction service
@@ -132,7 +132,7 @@ export class KeyManagerController {
 
     public registerCommands(): void {
         const generateKeyCommand = vscode.commands.registerCommand(
-            "iwa-studio.generateKey",
+            GENERATE_KEY_COMMAND,
             () => this.offerKeyGeneration()
         );
 

@@ -16,7 +16,7 @@
 
 import * as vscode from "vscode";
 import { verifyNpmInstalled, checkWorkspaceOpened, checkPrivateKey } from "../global/helpers";
-import { CONFIG_BUILD_COMMAND, CONFIG_DEV_COMMAND, CONFIG_SECTION } from "../global/constants";
+import { BUILD_COMMAND, CONFIG_BUILD_COMMAND, CONFIG_DEV_COMMAND, CONFIG_SECTION, DEV_SERVER_COMMAND } from "../global/constants";
 import { KeyManagerController } from "../keyManagement/keyManagerController";
 /**
  * A generic helper function to run an npm script in a dedicated terminal.
@@ -85,12 +85,12 @@ export function registerWorkflowCommands(
     keyManager: KeyManagerController
 ) {
     const devServerDisposable = vscode.commands.registerCommand(
-        `${CONFIG_SECTION}.runDevServer`,
+        DEV_SERVER_COMMAND,
         runDevServerCommand
     );
 
     const buildDisposable = vscode.commands.registerCommand(
-        `${CONFIG_SECTION}.runBuild`,
+        BUILD_COMMAND,
         () => runBuildCommand(keyManager)
     );
 
