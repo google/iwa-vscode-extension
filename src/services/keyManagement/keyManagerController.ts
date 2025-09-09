@@ -123,7 +123,12 @@ export class KeyManagerController {
                 this.context.extensionUri,
                 "src", "templates", "ISigningStrategy.template.ts"
             );
-            const document = await vscode.workspace.openTextDocument(templateUri);
+            const templateContent = await vscode.workspace.fs.readFile(templateUri);
+
+            const document = await vscode.workspace.openTextDocument({
+                content: Buffer.from(templateContent).toString("utf-8"),
+                language: "typescript",
+            });
             await vscode.window.showTextDocument(document);
         } catch (err) {
             this.interactionService.showError(`Failed to open key integration template: ${err}`);
