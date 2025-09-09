@@ -15,9 +15,11 @@
  */
 
 import * as vscode from "vscode";
+import * as fs from "fs/promises";
+import * as path from "path";
 import { KeyGenerationService } from "./keyGeneration";
 import { VSCodeInteractionService } from "./vscodeInteraction";
-import { CONFIG_SECTION, CONFIG_KEY_PRIVATE_KEY, CREATE_NEW_COMMAND, GENERATE_KEY_COMMAND } from "../global/constants";
+import { CONFIG_SECTION, CONFIG_KEY_PRIVATE_KEY, GENERATE_KEY_COMMAND } from "../global/constants";
 
 /**
  * Orchestrates key management tasks by coordinating the interaction service
@@ -50,9 +52,9 @@ export class KeyManagerController {
 
         try {
             const privateKeyData = await this.keyGenService.createPrivateKey(password, keyType);
-            const fileUri = vscode.Uri.joinPath(workspaceUri, keyFilename);
-            await vscode.workspace.fs.writeFile(fileUri, Buffer.from(privateKeyData));
-            this.interactionService.showInfo(`Encrypted key saved at: ${fileUri.fsPath}`);
+            const filePath = path.join(workspaceUri.fsPath, keyFilename);
+            await fs.writeFile(filePath, privateKeyData);
+            this.interactionService.showInfo(`Encrypted key saved at: ${filePath}`);
 
             await this.addPemToGitIgnore();
 
@@ -68,18 +70,16 @@ export class KeyManagerController {
         const workspaceUri = this.interactionService.getWorkspacePath();
         if (!workspaceUri) {return;}
 
-        const gitignoreUri = vscode.Uri.joinPath(workspaceUri, ".gitignore");
+        const gitignorePath = path.join(workspaceUri.fsPath, ".gitignore");
         try {
-            await vscode.workspace.fs.stat(gitignoreUri);
+            await fs.stat(gitignorePath);
         } catch (error) {
             this.interactionService.showWarning(".gitignore not found in workspace, make sure to add *.pem to it");
             return;
         }
 
         try {
-            let content = "";
-            const contentBytes = await vscode.workspace.fs.readFile(gitignoreUri);
-            content = Buffer.from(contentBytes).toString("utf-8");
+            const content = await fs.readFile(gitignorePath, "utf-8");
 
             if (content.match(/^\*\.pem$/m)) {
                 return; // Rule already exists
@@ -87,7 +87,7 @@ export class KeyManagerController {
 
             if (await this.interactionService.askToAddPemToGitignore()) {
                 const newContent = content.trimEnd() + "\n\n# Ignore PEM certificate files\n*.pem\n";
-                await vscode.workspace.fs.writeFile(gitignoreUri, Buffer.from(newContent));
+                await fs.writeFile(gitignorePath, newContent);
                 this.interactionService.showInfo("Successfully added *.pem to .gitignore.");
             }
         } catch (error) {
@@ -119,14 +119,14 @@ export class KeyManagerController {
 
     private async openKeyIntegrationTemplate(): Promise<void> {
         try {
-            const templateUri = vscode.Uri.joinPath(
-                this.context.extensionUri,
+            const templatePath = path.join(
+                this.context.extensionPath,
                 "src", "templates", "ISigningStrategy.template.ts"
             );
-            const templateContent = await vscode.workspace.fs.readFile(templateUri);
+            const templateContent = await fs.readFile(templatePath, "utf-8");
 
             const document = await vscode.workspace.openTextDocument({
-                content: Buffer.from(templateContent).toString("utf-8"),
+                content: templateContent,
                 language: "typescript",
             });
             await vscode.window.showTextDocument(document);

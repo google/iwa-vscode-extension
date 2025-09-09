@@ -67,7 +67,7 @@ async function runBuildCommand(keyManager: KeyManagerController) {
     }
 
     if(!keyCheckResult){
-        const proceedWithBuild = await keyManager.offerKeyGeneration();
+        const proceedWithBuild = await keyManager.resolveSigningKey();
         if (!proceedWithBuild) {
             return;
         }

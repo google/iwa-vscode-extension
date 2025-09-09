@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+import * as fs from "fs";
+import * as path from "path";
 import * as vscode from "vscode";
 import * as shell from "shelljs";
 import { CONFIG_KEY_PRIVATE_KEY, CONFIG_SECTION } from "./constants";
@@ -73,11 +75,11 @@ export async function checkPrivateKey(): Promise<boolean | null> {
     vscode.window.showErrorMessage('No workspace folder is open.');
     return null;
   }
-  const workspaceRoot = workspaceFolders[0].uri;
-  const fileUri = vscode.Uri.joinPath(workspaceRoot, keyFilename);
+  const workspaceRoot = workspaceFolders[0].uri.fsPath;
+  const filePath = path.join(workspaceRoot, keyFilename);
 
   try {
-    await vscode.workspace.fs.stat(fileUri);
+    await fs.promises.stat(filePath);
     return true;
   } catch (error) {
     vscode.window.showErrorMessage(`IWA Studio: Could not locate private key file, error: ${error}`);
