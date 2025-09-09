@@ -17,8 +17,11 @@
 import * as vscode from "vscode";
 import { existsSync } from "node:fs";
 
-type KeyGenerationChoice = "generate" | "template" | "cancel";
-
+enum KeyGenerationChoice {
+    GENERATE = "generate",
+    TEMPLATE = "template",
+    CANCEL = "cancel"
+}
 /**
  * Manages all user-facing interactions like prompts, and quick picks.
  */
@@ -161,8 +164,8 @@ export class VSCodeInteractionService {
             placeHolder: "What would you like to do?",
         });
 
-        if (result === choices.generate) {return "generate";}
-        if (result === choices.template) {return "template";}
-        return "cancel";
+        if (result === choices.generate) {return KeyGenerationChoice.GENERATE;}
+        if (result === choices.template) {return KeyGenerationChoice.TEMPLATE;}
+        return KeyGenerationChoice.CANCEL;
     }
 }

@@ -1,7 +1,7 @@
 import * as packageJson from '../../../package.json';
 
 export const CONFIG_SECTION = packageJson.name;
-
+//TODO:(f3bot) - Test idea (possibly in the future CL)—checking that packageJson.configuration.properties.* exists for those things here.
 export const CREATE_NEW_COMMAND = packageJson.contributes.commands[0].command;
 export const DEV_SERVER_COMMAND = packageJson.contributes.commands[1].command;
 export const BUILD_COMMAND = packageJson.contributes.commands[2].command;
