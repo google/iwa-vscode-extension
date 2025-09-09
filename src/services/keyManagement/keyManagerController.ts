@@ -101,7 +101,7 @@ export class KeyManagerController {
             .update(CONFIG_KEY_PRIVATE_KEY, keyFilename, vscode.ConfigurationTarget.Workspace);
     }
 
-    public async offerKeyGeneration(): Promise<boolean> {
+    public async initiateKeySetup(): Promise<boolean> {
         const choice = await this.interactionService.offerInitialKeyGenerationChoice();
 
         switch (choice) {
@@ -138,7 +138,7 @@ export class KeyManagerController {
     public registerCommands(): void {
         const generateKeyCommand = vscode.commands.registerCommand(
             GENERATE_KEY_COMMAND,
-            () => this.offerKeyGeneration()
+            () => this.initiateKeySetup()
         );
 
         this.context.subscriptions.push(generateKeyCommand);
