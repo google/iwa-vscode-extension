@@ -39,25 +39,18 @@ export class KeyManagerController {
     }
 
     public async generateAndEncryptPrivateKey(): Promise<void> {
-        const keyType = await this.interactionService.promptForKeyType();
-        if (!keyType) {return;}
-
-        let password: string;
-
-        try{
-            password = await this.interactionService.promptForPassphrase();
-        }catch(e: any){
-            this.interactionService.showError(e);
-            return;
-        }
-
-        const workspaceUri = checkWorkspaceOpened();
-        if (!workspaceUri) {return;}
-
-        const keyFilename = await this.interactionService.promptForKeyFilename(workspaceUri);
-        if (!keyFilename) {return;}
-
         try {
+            const keyType = await this.interactionService.promptForKeyType();
+            if (!keyType) { return; }
+
+            const password = await this.interactionService.promptForPassphrase();
+
+            const workspaceUri = checkWorkspaceOpened();
+            if (!workspaceUri) { return; }
+
+            const keyFilename = await this.interactionService.promptForKeyFilename(workspaceUri);
+            if (!keyFilename) { return; }
+
             const privateKeyData = await this.keyGenService.createPrivateKey(password, keyType);
             const filePath = path.join(workspaceUri.fsPath, keyFilename);
             await fs.writeFile(filePath, privateKeyData);
