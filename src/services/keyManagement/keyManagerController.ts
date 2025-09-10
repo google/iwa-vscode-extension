@@ -76,12 +76,10 @@ export class KeyManagerController {
 
         try {
             // We use a dummy filename. If this is ignored, we assume *.pem is.
-            execSync("git check-ignore --quiet test.pem", { cwd: workspacePath, stdio: "ignore" });
+            execSync("git check-ignore --quiet test.pem", { cwd: workspacePath });
             return;
         } catch (error: any) {
-            // `execSync` throws for non-zero exit codes.
-            // Exit code 1 means `check-ignore` did not find a match, which is the expected "error" when the pattern is not in .gitignore.
-            if (error.status !== 1) {
+            if (error.code !== 1) {
                 // A different error occurred (e.g., not a git repo, git not installed).
                 this.interactionService.showWarning(
                     `Could not verify .gitignore status. Please ensure "*.pem" is included in your .gitignore file. ${error}`);
