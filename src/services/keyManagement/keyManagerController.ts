@@ -20,7 +20,10 @@ import * as path from "path";
 import { KeyGenerationService } from "./keyGeneration";
 import { VSCodeInteractionService } from "./vscodeInteraction";
 import { CONFIG_SECTION, CONFIG_KEY_PRIVATE_KEY, GENERATE_KEY_COMMAND } from "../global/constants";
+import { exec } from "child_process";
+import { promisify } from "util";
 
+const execAsync = promisify(exec);
 /**
  * Orchestrates key management tasks by coordinating the interaction service
  * and the key generation service with the VS Code workspace.
@@ -68,30 +71,40 @@ export class KeyManagerController {
 
     public async addPemToGitIgnore(): Promise<void> {
         const workspaceUri = this.interactionService.getWorkspacePath();
-        if (!workspaceUri) {return;}
-
-        const gitignorePath = path.join(workspaceUri.fsPath, ".gitignore");
-        try {
-            await fs.stat(gitignorePath);
-        } catch (error) {
-            this.interactionService.showWarning(".gitignore not found in workspace, make sure to add *.pem to it");
+        if (!workspaceUri) {
             return;
         }
 
+        const workspacePath = workspaceUri.fsPath;
+
         try {
-            const content = await fs.readFile(gitignorePath, "utf-8");
-
-            if (content.match(/^\*\.pem$/m)) {
-                return; // Rule already exists
+            // We use a dummy filename. If this is ignored, we assume *.pem is.
+            await execAsync("git check-ignore --quiet test.pem", { cwd: workspacePath });
+            return;
+        } catch (error: any) {
+            if (error.code !== 1) {
+                // A different error occurred (e.g., not a git repo, git not installed).
+                this.interactionService.showWarning(
+                    `Could not verify .gitignore status. Please ensure "*.pem" is included in your .gitignore file. ${error}`);
+                return;
             }
-
-            if (await this.interactionService.askToAddPemToGitignore()) {
-                const newContent = content.trimEnd() + "\n\n# Ignore PEM certificate files\n*.pem\n";
-                await fs.writeFile(gitignorePath, newContent);
+        }
+        if (await this.interactionService.askToAddPemToGitignore()) {
+            const gitignoreUri = vscode.Uri.joinPath(workspaceUri, ".gitignore");
+            try {
+                let content = "";
+                try {
+                    const contentBytes = await vscode.workspace.fs.readFile(gitignoreUri);
+                    content = Buffer.from(contentBytes).toString("utf-8");
+                } catch (error) {
+                }
+                const newContent =
+                    content.trimEnd() + "\n\n# Ignore PEM certificate files\n*.pem\n";
+                await vscode.workspace.fs.writeFile(gitignoreUri, Buffer.from(newContent));
                 this.interactionService.showInfo("Successfully added *.pem to .gitignore.");
+            } catch (error) {
+                this.interactionService.showError(`Failed to modify .gitignore file: ${error}`);
             }
-        } catch (error) {
-            this.interactionService.showError(`Failed to modify .gitignore file: ${error}`);
         }
     }
 
