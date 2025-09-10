@@ -15,7 +15,7 @@
  */
 
 import * as vscode from "vscode";
-import { verifyNpmInstalled, checkWorkspaceOpened, checkPrivateKey } from "../global/helpers";
+import { verifyNpmInstalled, checkWorkspaceOpened, checkPrivateKey, CheckPrivateKeyStatus } from "../global/helpers";
 import { BUILD_COMMAND, CONFIG_BUILD_COMMAND, CONFIG_DEV_COMMAND, CONFIG_SECTION, DEV_SERVER_COMMAND } from "../global/constants";
 import { KeyManagerController } from "../keyManagement/keyManagerController";
 /**
@@ -62,15 +62,13 @@ function runDevServerCommand() {
 async function runBuildCommand(keyManager: KeyManagerController) {
     const keyCheckResult = await checkPrivateKey();
 
-    if(keyCheckResult === null){
-        return;
-    }
-
-    if(!keyCheckResult){
+    if (keyCheckResult.status === CheckPrivateKeyStatus.KeyNotFound) {
         const proceedWithBuild = await keyManager.resolveSigningKey();
         if (!proceedWithBuild) {
             return;
         }
+    }else{
+        return;
     }
 
     const buildScriptName = vscode.workspace

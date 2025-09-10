@@ -90,7 +90,7 @@ export class VSCodeInteractionService {
         return filename;
     }
 
-    public async promptForKeyType(): Promise<"ed25519" | "p-256" | null> {
+    public async promptForKeyType(): Promise<"ed25519" | "p-256" | undefined> {
         const keyTypes = ["ed25519", "p-256"];
         const result = await vscode.window.showQuickPick(keyTypes, {
             title: "Select the type of key to generate",
@@ -106,7 +106,7 @@ export class VSCodeInteractionService {
             return "p-256";
         }
 
-        return null;
+        return;
     }
 
     public async promptForPassphrase(): Promise<string | null> {
@@ -119,17 +119,21 @@ export class VSCodeInteractionService {
 
         if (password === undefined) {
             this.showError("Key generation cancelled, no passphrase given.");
-            return null;} // User cancelled
-        if (password) {return password;} // User provided a password
+            return null;
+        } // User cancelled
 
         // User provided an empty string, ask for confirmation
-        const choices = ["Yes, create key with no password", "No, let me cancel"];
-        const answer = await vscode.window.showQuickPick(choices, {
-            title: "You did not provide a password. The key will not be encrypted.",
-            ignoreFocusOut: true,
-        });
+        if (password.length === 0) {
+            const choices = ["Yes, create key with no password", "No, let me cancel"];
+            const answer = await vscode.window.showQuickPick(choices, {
+                title: "You did not provide a password. The key will not be encrypted.",
+                ignoreFocusOut: true,
+            });
 
-        return answer === choices[0] ? "" : null;
+            return answer === choices[0] ? "" : null;
+        }
+
+        return password;
     }
 
     public async askToUpdateDefaultKey(): Promise<boolean> {
@@ -164,8 +168,8 @@ export class VSCodeInteractionService {
             placeHolder: "What would you like to do?",
         });
 
-        if (result === choices.generate) {return KeyGenerationChoice.GENERATE;}
-        if (result === choices.template) {return KeyGenerationChoice.TEMPLATE;}
+        if (result === choices.generate) { return KeyGenerationChoice.GENERATE; }
+        if (result === choices.template) { return KeyGenerationChoice.TEMPLATE; }
         return KeyGenerationChoice.CANCEL;
     }
 }
