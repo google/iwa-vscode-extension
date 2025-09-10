@@ -37,7 +37,7 @@ export function verifyNpmInstalled(): boolean {
 }
 
 export function checkWorkspaceOpened() {
-    const workspacePath = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
+    const workspacePath = vscode.workspace.workspaceFolders?.[0]?.uri;
     if (!workspacePath) {
         vscode.window.showErrorMessage(
             'No workspace detected. Please open your IWA project folder.'
@@ -81,13 +81,11 @@ export async function checkPrivateKey(): Promise<CheckPrivateKeyResult> {
     return { status: CheckPrivateKeyStatus.KeyNotSpecified };
   }
 
-  const workspaceFolders = vscode.workspace.workspaceFolders;
-  if (!workspaceFolders) {
-    vscode.window.showErrorMessage('No workspace folder is open.');
+  const workspaceFolder = checkWorkspaceOpened();
+  if (!workspaceFolder) {
     return { status: CheckPrivateKeyStatus.NoWorkspace };
   }
-  const workspaceRoot = workspaceFolders[0].uri.fsPath;
-  const filePath = path.join(workspaceRoot, keyFilename);
+  const filePath = path.join(workspaceFolder.fsPath, keyFilename);
 
   try {
     await fs.promises.stat(filePath);

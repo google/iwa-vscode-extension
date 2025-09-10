@@ -21,6 +21,7 @@ import { KeyGenerationService } from "./keyGeneration";
 import { VSCodeInteractionService } from "./vscodeInteraction";
 import { CONFIG_SECTION, CONFIG_KEY_PRIVATE_KEY, GENERATE_KEY_COMMAND } from "../global/constants";
 import { execSync } from "child_process";
+import { checkWorkspaceOpened } from "../global/helpers";
 /**
  * Orchestrates key management tasks by coordinating the interaction service
  * and the key generation service with the VS Code workspace.
@@ -50,7 +51,7 @@ export class KeyManagerController {
             return;
         }
 
-        const workspaceUri = this.interactionService.getWorkspacePath();
+        const workspaceUri = checkWorkspaceOpened();
         if (!workspaceUri) {return;}
 
         const keyFilename = await this.interactionService.promptForKeyFilename(workspaceUri);
@@ -73,7 +74,7 @@ export class KeyManagerController {
     }
 
     public async addPemToGitIgnore(): Promise<void> {
-        const workspaceUri = this.interactionService.getWorkspacePath();
+        const workspaceUri = checkWorkspaceOpened();
         if (!workspaceUri) {
             return;
         }

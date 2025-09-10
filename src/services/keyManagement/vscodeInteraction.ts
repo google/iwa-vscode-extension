@@ -29,15 +29,6 @@ export class VSCodeInteractionService {
     private readonly UI_CHOICE_YES = "Yes";
     private readonly UI_CHOICE_NO = "No";
 
-    public getWorkspacePath(): vscode.Uri | undefined {
-        const workspaceFolders = vscode.workspace.workspaceFolders;
-        if (workspaceFolders && workspaceFolders.length > 0) {
-            return workspaceFolders[0].uri;
-        }
-        this.showError("No workspace is currently open.");
-        return undefined;
-    }
-
     public showError(message: string) {
         vscode.window.showErrorMessage(`IWA Studio: ${message}`);
     }
