@@ -20,10 +20,7 @@ import * as path from "path";
 import { KeyGenerationService } from "./keyGeneration";
 import { VSCodeInteractionService } from "./vscodeInteraction";
 import { CONFIG_SECTION, CONFIG_KEY_PRIVATE_KEY, GENERATE_KEY_COMMAND } from "../global/constants";
-import { exec } from "child_process";
-import { promisify } from "util";
-
-const execAsync = promisify(exec);
+import { execSync } from "child_process";
 /**
  * Orchestrates key management tasks by coordinating the interaction service
  * and the key generation service with the VS Code workspace.
@@ -79,10 +76,12 @@ export class KeyManagerController {
 
         try {
             // We use a dummy filename. If this is ignored, we assume *.pem is.
-            await execAsync("git check-ignore --quiet test.pem", { cwd: workspacePath });
+            execSync("git check-ignore --quiet test.pem", { cwd: workspacePath, stdio: "ignore" });
             return;
         } catch (error: any) {
-            if (error.code !== 1) {
+            // `execSync` throws for non-zero exit codes.
+            // Exit code 1 means `check-ignore` did not find a match, which is the expected "error" when the pattern is not in .gitignore.
+            if (error.status !== 1) {
                 // A different error occurred (e.g., not a git repo, git not installed).
                 this.interactionService.showWarning(
                     `Could not verify .gitignore status. Please ensure "*.pem" is included in your .gitignore file. ${error}`);
