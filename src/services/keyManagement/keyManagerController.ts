@@ -41,8 +41,14 @@ export class KeyManagerController {
         const keyType = await this.interactionService.promptForKeyType();
         if (!keyType) {return;}
 
-        const password = await this.interactionService.promptForPassphrase();
-        if(password === undefined) {return;}
+        let password: string;
+
+        try{
+            password = await this.interactionService.promptForPassphrase();
+        }catch(e: any){
+            this.interactionService.showError(e);
+            return;
+        }
 
         const workspaceUri = this.interactionService.getWorkspacePath();
         if (!workspaceUri) {return;}

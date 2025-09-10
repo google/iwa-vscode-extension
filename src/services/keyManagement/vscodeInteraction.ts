@@ -109,7 +109,7 @@ export class VSCodeInteractionService {
         return;
     }
 
-    public async promptForPassphrase(): Promise<string | undefined> {
+    public async promptForPassphrase(): Promise<string> {
         const password = await vscode.window.showInputBox({
             title: "Provide a strong password to encrypt your private key (optional)",
             prompt: "Leave this empty if you do not want to encrypt the key.",
@@ -118,8 +118,9 @@ export class VSCodeInteractionService {
         });
 
         if (password === undefined) {
-            this.showError("Key generation cancelled, no passphrase given.");
-            return;
+            const undefinedError = "Key generation cancelled, no passphrase given.";
+            this.showError(undefinedError);
+            return Promise.reject(undefinedError);
         } // User cancelled
 
         // User provided an empty string, ask for confirmation
@@ -130,7 +131,7 @@ export class VSCodeInteractionService {
                 ignoreFocusOut: true,
             });
 
-            return answer === choices[0] ? "" : undefined;
+            return answer === choices[0] ? "" : Promise.reject("Key generation cancelled, User cancalled");
         }
 
         return password;
