@@ -67,8 +67,6 @@ async function runBuildCommand(keyManager: KeyManagerController) {
         if (!proceedWithBuild) {
             return;
         }
-    }else{
-        return;
     }
 
     const buildScriptName = vscode.workspace
