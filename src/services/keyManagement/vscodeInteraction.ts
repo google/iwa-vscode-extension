@@ -87,7 +87,7 @@ export class VSCodeInteractionService {
     }
 
     public async promptForKeyType(): Promise<PrivateKeyType | undefined> {
-        const keyTypes = [PrivateKeyType.ED25519, PrivateKeyType.P256] as const;
+        const keyTypes = [PrivateKeyType.ED25519, PrivateKeyType.P256];
         const result = await vscode.window.showQuickPick(keyTypes, {
             title: "Select the type of key to generate",
             canPickMany: false,
@@ -98,7 +98,13 @@ export class VSCodeInteractionService {
             return undefined;
         }
 
-        return result;
+        if (result === PrivateKeyType.ED25519) {
+            return PrivateKeyType.ED25519;
+        }
+
+        if (result === PrivateKeyType.P256) {
+            return PrivateKeyType.P256;
+        }
     }
 
     public async promptForPassphrase(): Promise<string | undefined> {
