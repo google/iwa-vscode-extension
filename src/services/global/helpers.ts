@@ -38,11 +38,11 @@ export function verifyNpmInstalled(): boolean {
 
 export function checkWorkspaceOpened() {
     const workspacePath = vscode.workspace.workspaceFolders?.[0]?.uri;
-    if (!workspacePath) {
+    if (workspacePath === undefined) {
         vscode.window.showErrorMessage(
             'No workspace detected. Please open your IWA project folder.'
         );
-        return;
+        return undefined;
     }
 
     return workspacePath;
@@ -59,7 +59,7 @@ export interface CheckPrivateKeyResult {
   status: CheckPrivateKeyStatus;
 }
 
-export async function checkPrivateKey(): Promise<CheckPrivateKeyResult> {
+export async function checkPrivateKey(): Promise<boolean> {
   const openSettingsAction = 'Open Settings';
   const keyFilename = vscode.workspace
     .getConfiguration(CONFIG_SECTION)
@@ -78,20 +78,20 @@ export async function checkPrivateKey(): Promise<CheckPrivateKeyResult> {
       );
     }
 
-    return { status: CheckPrivateKeyStatus.KeyNotSpecified };
+    return false;
   }
 
   const workspaceFolder = checkWorkspaceOpened();
   if (!workspaceFolder) {
-    return { status: CheckPrivateKeyStatus.NoWorkspace };
+    return false;
   }
   const filePath = path.join(workspaceFolder.fsPath, keyFilename);
 
   try {
     await fs.promises.stat(filePath);
-    return { status: CheckPrivateKeyStatus.Success };
+    return true;
   } catch (error) {
     vscode.window.showErrorMessage(`IWA Studio: Could not locate private key file, error: ${error}`);
-    return { status: CheckPrivateKeyStatus.KeyNotFound };
+    return false;
   }
 }

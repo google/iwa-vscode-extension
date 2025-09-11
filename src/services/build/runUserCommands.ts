@@ -62,7 +62,7 @@ function runDevServerCommand() {
 async function runBuildCommand(keyManager: KeyManagerController) {
     const keyCheckResult = await checkPrivateKey();
 
-    if (keyCheckResult.status === CheckPrivateKeyStatus.KeyNotFound) {
+    if (!keyCheckResult) {
         const proceedWithBuild = await keyManager.resolveSigningKey();
         if (!proceedWithBuild) {
             return;

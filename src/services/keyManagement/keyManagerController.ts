@@ -39,18 +39,19 @@ export class KeyManagerController {
     }
 
     public async generateAndEncryptPrivateKey(): Promise<void> {
+        const keyType = await this.interactionService.promptForKeyType();
+        if (keyType === undefined) { return; }
+
+        const password = await this.interactionService.promptForPassphrase();
+        if (password === undefined) { return; }
+
+        const workspaceUri = checkWorkspaceOpened();
+        if (workspaceUri === undefined) { return; }
+
+        const keyFilename = await this.interactionService.promptForKeyFilename(workspaceUri);
+        if (keyFilename === undefined) { return; }
+
         try {
-            const keyType = await this.interactionService.promptForKeyType();
-            if (!keyType) { return; }
-
-            const password = await this.interactionService.promptForPassphrase();
-
-            const workspaceUri = checkWorkspaceOpened();
-            if (!workspaceUri) { return; }
-
-            const keyFilename = await this.interactionService.promptForKeyFilename(workspaceUri);
-            if (!keyFilename) { return; }
-
             const privateKeyData = await this.keyGenService.createPrivateKey(password, keyType);
             const filePath = path.join(workspaceUri.fsPath, keyFilename);
             await fs.writeFile(filePath, privateKeyData);
@@ -68,7 +69,7 @@ export class KeyManagerController {
 
     public async addPemToGitIgnore(): Promise<void> {
         const workspaceUri = checkWorkspaceOpened();
-        if (!workspaceUri) {
+        if (workspaceUri === undefined) {
             return;
         }
 

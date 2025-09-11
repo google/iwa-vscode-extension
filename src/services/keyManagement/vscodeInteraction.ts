@@ -64,13 +64,13 @@ export class VSCodeInteractionService {
             ignoreFocusOut: true,
         });
 
-        if (!filename) {
+        if (filename === undefined) { //User cancelled
             this.showError("Key generation cancelled, no filename given.");
-            return undefined; // User cancelled
+            return undefined; 
         }
 
         const fileUri = vscode.Uri.joinPath(workspaceUri, filename);
-        if (await this.fileExists(fileUri.fsPath)) {
+        if (this.fileExists(fileUri.fsPath)) {
             const shouldOverwrite = await this.askToOverwrite(filename);
             if (!shouldOverwrite) {
                 // Relaunch the prompt if the user decides not to overwrite
@@ -89,6 +89,10 @@ export class VSCodeInteractionService {
             ignoreFocusOut: true,
         });
 
+        if(result === undefined){
+            return undefined;
+        }
+
         if (result === "ed25519") {
             return "ed25519";
         }
@@ -96,11 +100,9 @@ export class VSCodeInteractionService {
         if (result === "p-256") {
             return "p-256";
         }
-
-        return;
     }
 
-    public async promptForPassphrase(): Promise<string> {
+    public async promptForPassphrase(): Promise<string | undefined> {
         const password = await vscode.window.showInputBox({
             title: "Provide a strong password to encrypt your private key (optional)",
             prompt: "Leave this empty if you do not want to encrypt the key.",
@@ -108,11 +110,10 @@ export class VSCodeInteractionService {
             ignoreFocusOut: true,
         });
 
-        if (password === undefined) {
-            const undefinedError = "Key generation cancelled, no passphrase given.";
-            this.showError(undefinedError);
-            return Promise.reject(undefinedError);
-        } // User cancelled
+        if (password === undefined) { //Prompt cancelled
+            this.showError("Key generation cancelled, no passphrase given");
+            return undefined;
+        } 
 
         // User provided an empty string, ask for confirmation
         if (password.length === 0) {
@@ -122,7 +123,7 @@ export class VSCodeInteractionService {
                 ignoreFocusOut: true,
             });
 
-            return answer === choices[0] ? "" : Promise.reject("Key generation cancelled, User cancalled");
+            return answer === choices[0] ? "" : undefined;
         }
 
         return password;
