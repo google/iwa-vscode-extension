@@ -16,16 +16,17 @@
 
 import { generateKeyPair } from "node:crypto";
 import { promisify } from "node:util";
+import { PrivateKeyType } from "./vscodeInteraction";
 
 /**
  * Handles the core cryptographic operations.
  */
 export class KeyGenerationService {
     private generateKeyPairPromise = promisify(generateKeyPair);
-    public async createPrivateKey(passphrase: string, keyType: "ed25519" | "p-256"): Promise<string> {
-        if (keyType === "p-256") {
+    public async createPrivateKey(passphrase: string, keyType: PrivateKeyType): Promise<string> {
+        if (keyType === PrivateKeyType.P256) {
             const { privateKey } = await this.generateKeyPairPromise("ec", {
-                namedCurve: "P-256",
+                namedCurve: PrivateKeyType.P256,
                 publicKeyEncoding: {
                     type: "spki",
                     format: "pem",
@@ -40,7 +41,7 @@ export class KeyGenerationService {
             return privateKey;
         }
 
-        const { privateKey } = await this.generateKeyPairPromise("ed25519", {
+        const { privateKey } = await this.generateKeyPairPromise(PrivateKeyType.ED25519, {
             publicKeyEncoding: {
                 type: "spki",
                 format: "pem",

@@ -22,6 +22,11 @@ enum KeyGenerationChoice {
     TEMPLATE = "template",
     CANCEL = "cancel"
 }
+
+export enum PrivateKeyType{
+    P256 = 'p-256',
+    ED25519 = 'ed25519'
+}
 /**
  * Manages all user-facing interactions like prompts, and quick picks.
  */
@@ -81,8 +86,8 @@ export class VSCodeInteractionService {
         return filename;
     }
 
-    public async promptForKeyType(): Promise<"ed25519" | "p-256" | undefined> {
-        const keyTypes = ["ed25519", "p-256"];
+    public async promptForKeyType(): Promise<PrivateKeyType | undefined> {
+        const keyTypes = [PrivateKeyType.ED25519, PrivateKeyType.P256] as const;
         const result = await vscode.window.showQuickPick(keyTypes, {
             title: "Select the type of key to generate",
             canPickMany: false,
@@ -93,13 +98,7 @@ export class VSCodeInteractionService {
             return undefined;
         }
 
-        if (result === "ed25519") {
-            return "ed25519";
-        }
-
-        if (result === "p-256") {
-            return "p-256";
-        }
+        return result;
     }
 
     public async promptForPassphrase(): Promise<string | undefined> {
