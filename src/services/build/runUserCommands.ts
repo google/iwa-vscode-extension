@@ -61,13 +61,9 @@ function runDevServerCommand() {
 }
 
 async function runBuildCommand(keyManager: KeyManagerController) {
-    const keyCheckResult = await checkPrivateKey();
-
-    if (!keyCheckResult) {
-        const proceedWithBuild = await keyManager.resolveSigningKey();
-        if (!proceedWithBuild) {
-            return;
-        }
+    const proceed = await checkPrivateKey(keyManager);
+    if (!proceed) {
+        return;
     }
 
     const buildScriptName = vscode.workspace

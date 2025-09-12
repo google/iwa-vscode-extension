@@ -18,6 +18,7 @@ import * as fs from "fs";
 import * as path from "path";
 import * as vscode from "vscode";
 import * as shell from "shelljs";
+import { KeyManagerController } from "../keyManagement/keyManagerController";
 import { CONFIG_KEY_PRIVATE_KEY, CONFIG_SECTION } from "./constants";
 
 export function changeWorkspace(path: string) {
@@ -48,7 +49,7 @@ export function checkWorkspaceOpened() {
     return workspacePath;
 }
 
-export async function checkPrivateKey(): Promise<boolean> {
+export async function checkPrivateKey(keyManager: KeyManagerController): Promise<boolean> {
   const openSettingsAction = 'Open Settings';
   const keyFilename = vscode.workspace
     .getConfiguration(CONFIG_SECTION)
@@ -80,7 +81,10 @@ export async function checkPrivateKey(): Promise<boolean> {
     await fs.promises.stat(filePath);
     return true;
   } catch (error) {
-    vscode.window.showErrorMessage(`IWA Studio: Could not locate private key file, error: ${error}`);
-    return false;
+    const proceedWithBuild = await keyManager.resolveSigningKey();
+    if (!proceedWithBuild) {
+        return false;
+    }
+    return true;
   }
 }
