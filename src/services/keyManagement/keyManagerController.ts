@@ -58,12 +58,21 @@ export class KeyManagerController {
             this.interactionService.showInfo(`Encrypted key saved at: ${filePath}`);
 
             await this.addPemToGitIgnore();
+            await this.updateKeyConfigurationIfNeeded(keyFilename);
 
-            if (await this.interactionService.askToUpdateDefaultKey()) {
-                await this.updateKeyConfiguration(keyFilename);
-            }
         } catch (err) {
             this.interactionService.showError(`Failed to generate or save private key: ${err}`);
+        }
+    }
+
+    private async updateKeyConfigurationIfNeeded(keyFilename: string){
+        //If configured key filename remains the same, dont ask for update
+        if (await this.getKeyConfiguration() === keyFilename){
+            return;
+        }
+
+        if(await this.interactionService.askToUpdateDefaultKey()){
+            await this.updateKeyConfiguration(keyFilename);
         }
     }
 
@@ -104,6 +113,12 @@ export class KeyManagerController {
                 this.interactionService.showError(`Failed to modify .gitignore file: ${error}`);
             }
         }
+    }
+
+    private async getKeyConfiguration(): Promise<string | undefined> {
+        return await vscode.workspace
+        .getConfiguration(CONFIG_SECTION)
+        .get<string>(CONFIG_KEY_PRIVATE_KEY);
     }
 
     private async updateKeyConfiguration(keyFilename: string): Promise<void> {
