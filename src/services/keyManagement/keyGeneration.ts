@@ -26,7 +26,7 @@ export class KeyGenerationService {
     public async createPrivateKey(passphrase: string, keyType: PrivateKeyType): Promise<string> {
         if (keyType === PrivateKeyType.P256) {
             const { privateKey } = await this.generateKeyPairPromise("ec", {
-                namedCurve: PrivateKeyType.P256,
+                namedCurve: "P-256",
                 publicKeyEncoding: {
                     type: "spki",
                     format: "pem",

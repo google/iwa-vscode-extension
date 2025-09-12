@@ -54,7 +54,7 @@ export async function checkPrivateKey(): Promise<boolean> {
     .getConfiguration(CONFIG_SECTION)
     .get<string>(CONFIG_KEY_PRIVATE_KEY);
 
-  if (!keyFilename) {
+  if (keyFilename === undefined) {
     const actionResult = await vscode.window.showErrorMessage(
       'IWA Studio: Private key name not specified, visit extension settings to update it.',
       openSettingsAction
@@ -71,7 +71,7 @@ export async function checkPrivateKey(): Promise<boolean> {
   }
 
   const workspaceFolder = checkWorkspaceOpened();
-  if (!workspaceFolder) {
+  if (workspaceFolder === undefined) {
     return false;
   }
   const filePath = path.join(workspaceFolder.fsPath, keyFilename);

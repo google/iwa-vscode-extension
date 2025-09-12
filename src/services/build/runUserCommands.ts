@@ -28,9 +28,10 @@ function runNpmScript(scriptName: string, terminalName: string) {
     };
 
     const workspacePath = checkWorkspaceOpened();
-    if (!workspacePath) {
+    if (workspacePath === undefined) {
         return;
     }
+    
 
     //If a previous terminal from this command is opened, reuse it
     const activeTerminals = vscode.window.terminals;
@@ -38,14 +39,14 @@ function runNpmScript(scriptName: string, terminalName: string) {
     for (const terminal of activeTerminals) {
         if (terminal.name === terminalName) {
             terminal.show();
-            terminal.sendText(`(cd "${workspacePath}" && ${scriptName})`);
+            terminal.sendText(`(cd "${workspacePath.fsPath}" && ${scriptName})`);
             return;
         }
     }
 
     const terminal = vscode.window.createTerminal({
         name: terminalName,
-        cwd: workspacePath,
+        cwd: workspacePath.fsPath   ,
     });
     terminal.show();
     terminal.sendText(scriptName);
