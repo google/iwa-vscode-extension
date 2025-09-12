@@ -48,17 +48,6 @@ export function checkWorkspaceOpened() {
     return workspacePath;
 }
 
-export enum CheckPrivateKeyStatus {
-  Success,
-  KeyNotSpecified,
-  NoWorkspace,
-  KeyNotFound,
-}
-
-export interface CheckPrivateKeyResult {
-  status: CheckPrivateKeyStatus;
-}
-
 export async function checkPrivateKey(): Promise<boolean> {
   const openSettingsAction = 'Open Settings';
   const keyFilename = vscode.workspace

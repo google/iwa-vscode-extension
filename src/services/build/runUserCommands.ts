@@ -15,7 +15,7 @@
  */
 
 import * as vscode from "vscode";
-import { verifyNpmInstalled, checkWorkspaceOpened, checkPrivateKey, CheckPrivateKeyStatus } from "../global/helpers";
+import { verifyNpmInstalled, checkWorkspaceOpened, checkPrivateKey } from "../global/helpers";
 import { BUILD_COMMAND, CONFIG_BUILD_COMMAND, CONFIG_DEV_COMMAND, CONFIG_SECTION, DEV_SERVER_COMMAND } from "../global/constants";
 import { KeyManagerController } from "../keyManagement/keyManagerController";
 /**
