@@ -71,7 +71,7 @@ export class VSCodeInteractionService {
 
         if (filename === undefined) { //User cancelled
             this.showError("Key generation cancelled, no filename given.");
-            return undefined; 
+            return; 
         }
 
         const fileUri = vscode.Uri.joinPath(workspaceUri, filename);
@@ -94,9 +94,7 @@ export class VSCodeInteractionService {
             ignoreFocusOut: true,
         });
 
-        if(result === undefined){
-            return undefined;
-        }
+        if(result === undefined) { return; }
 
         if (result === PrivateKeyType.ED25519) {
             return PrivateKeyType.ED25519;
@@ -117,7 +115,7 @@ export class VSCodeInteractionService {
 
         if (password === undefined) { //Prompt cancelled
             this.showError("Key generation cancelled, no passphrase given");
-            return undefined;
+            return;
         } 
 
         // User provided an empty string, ask for confirmation

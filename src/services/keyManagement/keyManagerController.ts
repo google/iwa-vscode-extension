@@ -78,9 +78,7 @@ export class KeyManagerController {
 
     public async addPemToGitIgnore(): Promise<void> {
         const workspaceUri = checkWorkspaceOpened();
-        if (workspaceUri === undefined) {
-            return;
-        }
+        if (workspaceUri === undefined) { return; }
 
         const workspacePath = workspaceUri.fsPath;
 

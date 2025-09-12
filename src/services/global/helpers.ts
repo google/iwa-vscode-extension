@@ -43,7 +43,7 @@ export function checkWorkspaceOpened() {
         vscode.window.showErrorMessage(
             'No workspace detected. Please open your IWA project folder.'
         );
-        return undefined;
+        return;
     }
 
     return workspacePath;
@@ -82,9 +82,6 @@ export async function checkPrivateKey(keyManager: KeyManagerController): Promise
     return true;
   } catch (error) {
     const proceedWithBuild = await keyManager.resolveSigningKey();
-    if (!proceedWithBuild) {
-        return false;
-    }
-    return true;
+    return proceedWithBuild;
   }
 }

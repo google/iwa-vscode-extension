@@ -28,9 +28,7 @@ function runNpmScript(scriptName: string, terminalName: string) {
     };
 
     const workspacePath = checkWorkspaceOpened();
-    if (workspacePath === undefined) {
-        return;
-    }
+    if (workspacePath === undefined) {return;}
     
 
     //If a previous terminal from this command is opened, reuse it
