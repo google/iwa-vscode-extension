@@ -98,6 +98,25 @@ suite("Key management suite", async () => {
         assert.strictEqual(keyFilename, fakeKeyFilename);
     });
 
+    test("promptForKeyFilename should re-prompt if user declines overwrite", async () => {
+        const newKeyFilename = "new_key.pem";
+        const inputBoxStub = sandbox.stub(vscode.window, 'showInputBox');
+        inputBoxStub.onFirstCall().resolves(fakeKeyFilename);
+        inputBoxStub.onSecondCall().resolves(newKeyFilename);
+
+        const fileExistsStub = sandbox.stub(keyManagerInteractionService, 'fileExists');
+        fileExistsStub.withArgs(path.join(tempUri.fsPath, fakeKeyFilename)).returns(true);
+        fileExistsStub.withArgs(path.join(tempUri.fsPath, newKeyFilename)).returns(false);
+
+        const askToOverwriteStub = sandbox.stub(keyManagerInteractionService, 'askToOverwrite').resolves(false);
+
+        const keyFilename = await keyManagerInteractionService.promptForKeyFilename(tempUri);
+
+        sinon.assert.calledOnce(askToOverwriteStub);
+        sinon.assert.calledTwice(inputBoxStub);
+        assert.strictEqual(keyFilename, newKeyFilename);
+    });
+
     test("promptForPassphrase should return undefined when canceled", async () => {
         const inputBoxStub = sandbox.stub(vscode.window, 'showInputBox').resolves(undefined);
         const passphrase = await keyManagerInteractionService.promptForPassphrase();
