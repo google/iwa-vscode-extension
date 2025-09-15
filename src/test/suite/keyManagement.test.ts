@@ -47,7 +47,7 @@ suite("Key management suite", async () => {
 
     //KeyGeneration.ts
     test("createPrivateKey of type ed25519 should return a valid key string", async () => {
-        const encryptedKey = await keyGenService.createPrivateKey('test-password', PrivateKeyType.ED25519);
+        const encryptedKey = await keyGenService.createPrivateKey(fakePassword, PrivateKeyType.ED25519);
         const trimmedKey = encryptedKey.trim();
 
         assert.ok(
@@ -64,7 +64,7 @@ suite("Key management suite", async () => {
     });
 
     test("createPrivateKey of type p-256 should return a valid key string", async () => {
-        const encryptedKey = await keyGenService.createPrivateKey('test-password', PrivateKeyType.P256);
+        const encryptedKey = await keyGenService.createPrivateKey(fakePassword, PrivateKeyType.P256);
 
         const trimmedKey = encryptedKey.trim();
 
@@ -102,14 +102,24 @@ suite("Key management suite", async () => {
         const inputBoxStub = sandbox.stub(vscode.window, 'showInputBox').resolves(undefined);
         const passphrase = await keyManagerInteractionService.promptForPassphrase();
 
-        assert.strictEqual(passphrase, undefined);
+        assert.strictEqual(passphrase, undefined, "Password should be undefined");
     });
 
     test("promptForPassphrase should return a password", async () => {
         const inputBoxStub = sandbox.stub(vscode.window, 'showInputBox').resolves(fakePassword);
         const password = await keyManagerInteractionService.promptForPassphrase();
 
-        assert.strictEqual(password, fakePassword);
+        assert.strictEqual(password, fakePassword, "Password should be resolved successfully");
+    });
+
+    test("promptForPassphrase should return an empty password successfully", async() =>{
+        const inputBoxStub = sandbox.stub(vscode.window ,'showInputBox').resolves('');
+        const quickPickStub = sandbox.stub(vscode.window, 'showQuickPick').resolves("Yes, create key with no password" as any);
+
+        const password = await keyManagerInteractionService.promptForPassphrase();
+
+        assert.strictEqual(password, '', "Password should be empty");
+
     });
 
     test("resolveSigningKey should call generateAndEncryptPrivateKey in case of generate choice", async () => {
@@ -159,7 +169,7 @@ suite("Key management suite", async () => {
         const gitignorePath = path.join(tempDir, ".gitignore");
         const gitignoreContent = await fs.promises.readFile(gitignorePath, 'utf-8');
         const expectedContent = "\n\n# Ignore PEM certificate files\n*.pem\n";
-        assert.strictEqual(gitignoreContent, expectedContent);
+        assert.strictEqual(gitignoreContent, expectedContent, ".gitignore content should match expected content");
     });
 
     test("addPemToGitIgnore should not prompt if .pem is already ignored", async () => {
