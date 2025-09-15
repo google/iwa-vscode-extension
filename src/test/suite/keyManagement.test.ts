@@ -17,6 +17,9 @@ suite("Key management suite", async () => {
     let keyManagerController: KeyManagerController;
     let keyManagerInteractionService: VSCodeInteractionService;
     let tempDir: string;
+    let tempUri: vscode.Uri;
+    const fakeKeyFilename = "encrypted_key.pem";
+    const fakePassword = "test-password";
     const expectedHeader = "-----BEGIN ENCRYPTED PRIVATE KEY-----";;
     const expectedEnding = "-----END ENCRYPTED PRIVATE KEY-----";
 
@@ -29,6 +32,7 @@ suite("Key management suite", async () => {
         keyManagerController = new KeyManagerController(extensionContext);
         keyManagerInteractionService = new VSCodeInteractionService();
         tempDir = path.join(process.cwd(), "iwa-studio-tests-temp");
+        tempUri = vscode.Uri.file(tempDir);
         if (!fs.existsSync(tempDir)) {
             fs.mkdirSync(tempDir);
         }
@@ -78,24 +82,20 @@ suite("Key management suite", async () => {
     //vscodeInteraction.ts
     test("promptForKeyFilename should return undefined if user cancels input", async () => {
         const inputBoxStub = sandbox.stub(vscode.window, 'showInputBox').resolves(undefined);
-        const fakeUri = vscode.Uri.file(tempDir);
-
-        const keyFilename = await keyManagerInteractionService.promptForKeyFilename(fakeUri);
+        const keyFilename = await keyManagerInteractionService.promptForKeyFilename(tempUri);
 
         assert.strictEqual(keyFilename, undefined, "keyFilename should be undefined");
     });
 
     test("promptForKeyFilename should call askToOverwrite() when this filename is alerady present.", async () => {
-        const inputBoxStub = sandbox.stub(vscode.window, 'showInputBox').resolves('key_filename.pem');
+        const inputBoxStub = sandbox.stub(vscode.window, 'showInputBox').resolves(fakeKeyFilename);
         const fileExistsStub = sandbox.stub(keyManagerInteractionService, 'fileExists').resolves(true);
         const askToOverwriteStub = sandbox.stub(keyManagerInteractionService, 'askToOverwrite').resolves(true);
-        const fakeUri = vscode.Uri.file(tempDir);
 
-
-        const keyFilename = await keyManagerInteractionService.promptForKeyFilename(fakeUri);
+        const keyFilename = await keyManagerInteractionService.promptForKeyFilename(tempUri);
 
         sinon.assert.calledOnce(askToOverwriteStub);
-        assert.strictEqual(keyFilename, 'key_filename.pem');
+        assert.strictEqual(keyFilename, fakeKeyFilename);
     });
 
     test("promptForPassphrase should return undefined when canceled", async () => {
@@ -106,11 +106,10 @@ suite("Key management suite", async () => {
     });
 
     test("promptForPassphrase should return a password", async () => {
-        const fake_password = 'fake_password';
-        const inputBoxStub = sandbox.stub(vscode.window, 'showInputBox').resolves(fake_password);
+        const inputBoxStub = sandbox.stub(vscode.window, 'showInputBox').resolves(fakePassword);
         const password = await keyManagerInteractionService.promptForPassphrase();
 
-        assert.strictEqual(password, fake_password);
+        assert.strictEqual(password, fakePassword);
     });
 
     test("resolveSigningKey should call generateAndEncryptPrivateKey in case of generate choice", async () => {
@@ -133,9 +132,9 @@ suite("Key management suite", async () => {
     });
 
     test("openKeyIntegrationTemplate should open a text document with some content", async () => {
-        const readFileStub = sandbox.stub(fs.promises, 'readFile').resolves('dummy content');
-        const openTextDocumentStub = sandbox.stub(vscode.workspace, 'openTextDocument').resolves({} as any);
-        const showTextDocumentStub = sandbox.stub(vscode.window, 'showTextDocument').resolves();
+        const readFileStub = sandbox.stub(fs.promises, 'readFile');
+        const openTextDocumentStub = sandbox.stub(vscode.workspace, 'openTextDocument');
+        const showTextDocumentStub = sandbox.stub(vscode.window, 'showTextDocument');
 
         await keyManagerController.openKeyIntegrationTemplate();
 
@@ -148,7 +147,6 @@ suite("Key management suite", async () => {
         const workspaceUri = vscode.Uri.file(tempDir);
         sandbox.stub(helpers, 'checkWorkspaceOpened').returns(workspaceUri);
 
-        const childProcess = await import("child_process");
         const execSyncStub = sandbox.stub(require('child_process'), "execSync").throws({ code: 1 });
 
         const quickPickStub = sandbox.stub(vscode.window, 'showQuickPick').resolves("Yes" as any);
@@ -159,7 +157,7 @@ suite("Key management suite", async () => {
         sinon.assert.calledOnce(quickPickStub);
 
         const gitignorePath = path.join(tempDir, ".gitignore");
-        const gitignoreContent = fs.readFileSync(gitignorePath, 'utf-8');
+        const gitignoreContent = await fs.promises.readFile(gitignorePath, 'utf-8');
         const expectedContent = "\n\n# Ignore PEM certificate files\n*.pem\n";
         assert.strictEqual(gitignoreContent, expectedContent);
     });
@@ -176,23 +174,20 @@ suite("Key management suite", async () => {
         await keyManagerController.addPemToGitIgnore();
 
         sinon.assert.calledOnce(execSyncStub);
-        // The key assertion: the user is not prompted.
         sinon.assert.notCalled(quickPickStub);
     });
 
     test("generateAndEncryptPrivateKey should create and save an encrypted key", async() =>{
-        const workspaceUri = vscode.Uri.file(tempDir);
-        const keyFilename = "encrypted_key.pem";
 
-        const checkWorkspaceOpenedStub = sandbox.stub(helpers, 'checkWorkspaceOpened').returns(workspaceUri);
+        const checkWorkspaceOpenedStub = sandbox.stub(helpers, 'checkWorkspaceOpened').returns(tempUri);
         const addPemToGitignoreStub = sandbox.stub(keyManagerController,'addPemToGitIgnore');
 
         const showQuickPickStub = sandbox.stub(vscode.window, 'showQuickPick').resolves(PrivateKeyType.ED25519 as any);
-        const inputBoxStub = sandbox.stub(vscode.window, 'showInputBox').resolves(keyFilename);
+        const inputBoxStub = sandbox.stub(vscode.window, 'showInputBox').resolves(fakeKeyFilename);
 
         await keyManagerController.generateAndEncryptPrivateKey();
 
-        const savedKeyPath = path.join(workspaceUri.fsPath, keyFilename);
+        const savedKeyPath = path.join(tempUri.fsPath, fakeKeyFilename);
         const fileExists = fs.existsSync(savedKeyPath);
 
         const fileContent = await fs.promises.readFile(savedKeyPath, 'utf-8');
