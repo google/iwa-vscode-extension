@@ -192,6 +192,7 @@ suite("Key management suite", async () => {
         const workspaceUri = vscode.Uri.file(tempDir);
         sandbox.stub(helpers, 'checkWorkspaceOpened').returns(workspaceUri);
 
+        //Using ES6 imports here doesn't work, so we have to use require https://github.com/sinonjs/sinon/issues/2377
         const execSyncStub = sandbox.stub(require('child_process'), "execSync").throws({ code: 1 });
 
         const quickPickStub = sandbox.stub(vscode.window, 'showQuickPick').resolves("Yes" as any);
@@ -212,6 +213,7 @@ suite("Key management suite", async () => {
         sandbox.stub(helpers, 'checkWorkspaceOpened').returns(workspaceUri);
 
         // Stub execSync to succeed, indicating that *.pem is already ignored.
+        //Using ES6 imports here doesn't work, so we have to use require https://github.com/sinonjs/sinon/issues/2377
         const execSyncStub = sandbox.stub(require('child_process'), 'execSync').returns(Buffer.from('')); 
 
         const quickPickStub = sandbox.stub(vscode.window, 'showQuickPick');
