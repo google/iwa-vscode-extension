@@ -21,7 +21,5 @@ jobs:
       - name: Install dependencies and run tests
         # Github actions is a headless enviroment, so we need to run tests on a virtual display
         run: |
-          sudo apt-get update
-          sudo apt-get install -y xvfb
           npm install
-          xvfb-run -a npm run test
+          npm run test
