@@ -93,16 +93,6 @@ suite("IWA Builder Suite", () => {
         );
     });
 
-    test("generateEnv should create a .env file with correct content", async () => {
-        await iwaBuilder.generateEnv(tempDir);
-        const envPath = path.join(tempDir, ".env");
-        const fileExists = fsSync.existsSync(envPath);
-        assert.ok(fileExists, ".env file should be created");
-
-        const fileContent = await fs.readFile(envPath, "utf-8");
-        assert.strictEqual(fileContent, iwaBuilder.config.envData);
-    });
-
     test("selectBundler should return the selected bundler", async () => {
         const bundler = "Vite";
         sandbox.stub(vscode.window, "showQuickPick").resolves(bundler as any);
@@ -116,6 +106,32 @@ suite("IWA Builder Suite", () => {
         const result = await iwaBuilder.selectBundler();
         assert.strictEqual(result, undefined);
         sinon.assert.calledOnce(errorMessageStub);
+    });
+
+    test("fetchArchive should call fetch with the correct template url", async () => {
+        const bundlerChoice = 'Vite';
+        const templateUrl = iwaBuilder.config.bundlers.Vite.url;
+        const mockBody = new stream.Readable();
+        mockBody.push(null); // Signals the end of the stream
+        const mockResponse = {
+            ok: true,
+            body: mockBody,
+        };
+        const fetchStub = sandbox.stub(global, "fetch").resolves(mockResponse as any);
+
+        await iwaBuilder.fetchArchive(bundlerChoice, tempDir);
+
+        sinon.assert.calledOnceWithExactly(fetchStub, templateUrl);
+    });
+
+    test("generateEnv should create a .env file with correct content", async () => {
+        await iwaBuilder.generateEnv(tempDir);
+        const envPath = path.join(tempDir, ".env");
+        const fileExists = fsSync.existsSync(envPath);
+        assert.ok(fileExists, ".env file should be created");
+
+        const fileContent = await fs.readFile(envPath, "utf-8");
+        assert.strictEqual(fileContent, iwaBuilder.config.envData);
     });
 
     test("editManifestProperties should update name and short_name", async () => {
@@ -155,20 +171,24 @@ suite("IWA Builder Suite", () => {
         sinon.assert.calledOnceWithExactly(changeWorkspaceStub, tempDir);
     });
 
-    test("fetchArchive should call fetch with the correct template url", async () => {
-        const bundlerChoice = 'Vite';
-        const templateUrl = iwaBuilder.config.bundlers.Vite.url;
-        const mockBody = new stream.Readable();
-        mockBody.push(null); // Signals the end of the stream
-        const mockResponse = {
-            ok: true,
-            body: mockBody,
+    test("installDependencies should resolve on successful installation", async () => {
+        const mockTerminal = {
+            show: sinon.stub(),
+            sendText: sinon.stub(),
+            dispose: sinon.stub(),
+            exitStatus: { code: 0 },
         };
-        const fetchStub = sandbox.stub(global, "fetch").resolves(mockResponse as any);
+        sandbox.stub(vscode.window, "createTerminal").returns(mockTerminal as any);
 
-        await iwaBuilder.fetchArchive(bundlerChoice, tempDir);
+        const onDidCloseTerminalStub = sandbox.stub(vscode.window, "onDidCloseTerminal");
+        onDidCloseTerminalStub.callsFake((listener) => {
+            listener(mockTerminal as any);
+            return { dispose: () => {} };
+        });
 
-        sinon.assert.calledOnceWithExactly(fetchStub, templateUrl);
+        await iwaBuilder.installDependencies(tempDir);
+
+        sinon.assert.calledOnce(mockTerminal.show);
+        sinon.assert.calledWith(mockTerminal.sendText, iwaBuilder.config.npmInstallCommand);
     });
-
 });

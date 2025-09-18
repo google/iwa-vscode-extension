@@ -194,10 +194,9 @@ export async function installDependencies(projectPath: string): Promise<void> {
     return new Promise((resolve, reject) => {
         const disposeToken = vscode.window.onDidCloseTerminal((closedTerminal) => {
             if (closedTerminal === terminal) {
-                disposeToken.dispose();
-
                 if (terminal.exitStatus?.code === 0) {
                     resolve();
+                    disposeToken.dispose();
                 } else {
                     const exitCode = terminal.exitStatus?.code ?? "unknown";
                     vscode.window.showErrorMessage(
@@ -208,6 +207,7 @@ export async function installDependencies(projectPath: string): Promise<void> {
                             `'npm install' failed with exit code: ${exitCode}. Check the terminal for details.`,
                         ),
                     );
+                    disposeToken.dispose();
                 }
             }
         });
