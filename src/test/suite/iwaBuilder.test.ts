@@ -23,6 +23,8 @@ import * as fsSync from "fs";
 import * as path from "path";
 import * as iwaBuilder from "../../services/build/iwaBuilder";
 import * as helpers from "../../services/global/helpers";
+import * as os from 'os';
+
 
 suite("IWA Builder Suite", () => {
     let sandbox: sinon.SinonSandbox;
@@ -31,7 +33,7 @@ suite("IWA Builder Suite", () => {
     setup(() => {
         const tempDirPrefix = 'iwaBuilder-test';
         sandbox = sinon.createSandbox();
-        tempDir = path.join(process.cwd(), "iwa-studio-tests-temp", tempDirPrefix);
+        tempDir = path.join(os.tmpdir(), "iwa-studio-tests-temp", tempDirPrefix);
         if (fsSync.existsSync(tempDir)) {
             fsSync.rmSync(tempDir, { recursive: true, force: true });
         }
