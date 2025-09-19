@@ -47,7 +47,8 @@ suite("Key management suite", async () => {
         keyGenService = new KeyGenerationService();
         keyManagerController = new KeyManagerController(extensionContext);
         keyManagerInteractionService = new VSCodeInteractionService();
-        tempDir = path.join(process.cwd(), "iwa-studio-tests-temp");
+        const tempDirPrefix = 'keyManagement-test';
+        tempDir = path.join(process.cwd(), "iwa-studio-tests-temp", tempDirPrefix);
         tempUri = vscode.Uri.file(tempDir);
         if (!fs.existsSync(tempDir)) {
             fs.mkdirSync(tempDir);

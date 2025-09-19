@@ -27,10 +27,11 @@ import * as helpers from "../../services/global/helpers";
 suite("IWA Builder Suite", () => {
     let sandbox: sinon.SinonSandbox;
     let tempDir: string;
-
+    
     setup(() => {
+        const tempDirPrefix = 'iwaBuilder-test';
         sandbox = sinon.createSandbox();
-        tempDir = path.join(process.cwd(), "iwa-studio-tests-temp");
+        tempDir = path.join(process.cwd(), "iwa-studio-tests-temp", tempDirPrefix);
         if (fsSync.existsSync(tempDir)) {
             fsSync.rmSync(tempDir, { recursive: true, force: true });
         }
