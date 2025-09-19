@@ -207,7 +207,6 @@ export async function installDependencies(projectPath: string): Promise<void> {
                             `'npm install' failed with exit code: ${exitCode}. Check the terminal for details.`,
                         ),
                     );
-                    disposeToken.dispose();
                 }
             }
         });

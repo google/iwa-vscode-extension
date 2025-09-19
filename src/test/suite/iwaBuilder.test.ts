@@ -63,13 +63,13 @@ suite("IWA Builder Suite", () => {
     });
 
     test("createProjectPath should create a directory", async () => {
-        const fakeIdentifier = "test-project";
-        const fakeUri = vscode.Uri.file(tempDir);
-        const projectPath = path.join(tempDir, fakeIdentifier);
+        const testIdentifier = "test-project";
+        const testUri = vscode.Uri.file(tempDir);
+        const projectPath = path.join(tempDir, testIdentifier);
 
-        sandbox.stub(vscode.window, "showOpenDialog").resolves([fakeUri]);
+        sandbox.stub(vscode.window, "showOpenDialog").resolves([testUri]);
 
-        const createdPath = await iwaBuilder.createProjectPath(fakeIdentifier);
+        const createdPath = await iwaBuilder.createProjectPath(testIdentifier);
 
         assert.strictEqual(createdPath, projectPath, "Should return the created path");
 
@@ -80,10 +80,10 @@ suite("IWA Builder Suite", () => {
 
     test("createProjectPath should fail if user cancels directory creation prompt", async () => {
         sandbox.stub(vscode.window, "showOpenDialog").resolves(undefined);
-        const fakeIdentifier = "test-project";
+        const testIdentifier = "test-project";
         const errorMessageStub = sandbox.stub(vscode.window, "showErrorMessage");
 
-        const createdPath = await iwaBuilder.createProjectPath(fakeIdentifier);
+        const createdPath = await iwaBuilder.createProjectPath(testIdentifier);
 
         sinon.assert.calledOnce(errorMessageStub);
         assert.equal(
