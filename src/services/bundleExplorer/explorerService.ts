@@ -50,8 +50,8 @@ export class explorerService {
         const contentPath = this.getContentPath(this.context.extensionUri);
         let disposable = vscode.commands.registerCommand(OPEN_EXPLORER_COMMAND, () => {
             const panel = vscode.window.createWebviewPanel(
-                "Web Bundle Explorer", //Used Internally
-                "Web Bundle Explorer", //Used Externally
+                "Web Bundle Explorer", 
+                "Web Bundle Explorer", 
                 vscode.ViewColumn.One,
                 {
                     enableScripts: true,
