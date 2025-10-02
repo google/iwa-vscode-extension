@@ -47,16 +47,13 @@ export class InstallerController {
                 installUrlOrBundleUrl: installUrlOrBundleUrl
             });
 
-            await this.launchIWA(manifestID);
+            await this.installerService.sendCommand("PWA.launch", {
+                manifestId: manifestID,
+            });
+
         } catch (error) {
             this.vscodeIntegration.showError(error as any);
         }
-    }
-
-    private async launchIWA(manifestID: string) {
-        await this.installerService.sendCommand("PWA.launch", {
-            manifestId: manifestID,
-        });
     }
 
     public async getDevProxyConfig() {
@@ -71,12 +68,12 @@ export class InstallerController {
     }
 
     public async getBundleConfig(isLocalInstallation: boolean) {
-        const installFile = await this.vscodeIntegration.getBundle();
+        const installFile = await this.vscodeIntegration.getBundleFile();
         if (installFile === undefined) {
             return;
         }
 
-        const manifestID = await this.vscodeIntegration.getManifest(installFile);
+        const manifestID = await this.vscodeIntegration.getManifestId(installFile);
         if (manifestID === undefined) {
             return;
         }
@@ -88,7 +85,7 @@ export class InstallerController {
             };
         }
 
-        const httpServerFileUrl = await this.vscodeIntegration.getHttpServer(installFile);
+        const httpServerFileUrl = await this.vscodeIntegration.getHttpServerUrl(installFile);
         if (httpServerFileUrl === undefined) {
             return;
         }

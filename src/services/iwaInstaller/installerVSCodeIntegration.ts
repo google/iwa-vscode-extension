@@ -59,24 +59,29 @@ export class InstallerVSCodeIntegration {
         const remoteServer = vscode.workspace
             .getConfiguration(CONFIG_SECTION)
             .get<string>(CONFIG_CHROME_REMOTE_URL);
+
+        if (remoteServer === undefined) {
+            this.showError("Chrome remote debugging server not specified in extension settings", "Open Settings");
+        }
+    
         let inputValue: string;
 
         remoteServer ? (inputValue = remoteServer) : (inputValue = "http://localhost:PORT/");
 
         const remoteConnection = await vscode.window.showInputBox({
             value: inputValue,
-            title: "Input your remote Chrome debugging server",
+            title: "Input your Chrome remote debugging server",
         });
 
         if (remoteConnection === undefined) {
-            this.showError("Remote server not provided, please try again");
+            this.showError("Chrome remote server not provided, please try again");
             return;
         }
 
         return remoteConnection;
     }
 
-    public async getHttpServer(installFile: string) {
+    public async getHttpServerUrl(installFile: string) {
         const configHttpServer = vscode.workspace
             .getConfiguration(CONFIG_SECTION)
             .get<string>(CONFIG_HTTP_SERVER_URL);
@@ -89,7 +94,7 @@ export class InstallerVSCodeIntegration {
 
         /*
         installFile is a path /home/user/some_directory/bundle.swbn
-        we want to serve the file from a server, so localhost/bundle.swbn
+        we want to serve the file from a server, so http://localhost/bundle.swbn
         */
         const fileName = installFile.split("/").pop();
 
@@ -115,7 +120,7 @@ export class InstallerVSCodeIntegration {
             .get<string>(CONFIG_DEV_SERVER_URL);
 
         if (localHostServer === undefined) {
-            this.showError("Localhost server not specified in extension settings", "Open Settings");
+            this.showError("Localhost development server not specified in extension settings", "Open Settings");
         }
 
         let inputValue: string;
@@ -123,12 +128,12 @@ export class InstallerVSCodeIntegration {
         localHostServer ? (inputValue = localHostServer) : (inputValue = "http://localhost:PORT");
 
         const localhost = await vscode.window.showInputBox({
-            title: "Input your localhost server",
+            title: "Input your localhost develompent server",
             value: inputValue,
         });
 
         if (localhost === undefined) {
-            this.showError("No localhost server provided, please try again");
+            this.showError("No localhost develompent server provided, please try again");
             return;
         }
 
@@ -153,14 +158,14 @@ export class InstallerVSCodeIntegration {
         return result;
     }
 
-    public async getManifest(bundlePath: string) {
+    public async getManifestId(bundlePath: string) {
         const content = await fs.readFile(bundlePath);
         const u8content = new Uint8Array(Buffer.from(content));
         const manifestOrigin = getBundleId(u8content);
         return `isolated-app://${manifestOrigin}`;
     }
 
-    public async getBundle(): Promise<string | undefined> {
+    public async getBundleFile(): Promise<string | undefined> {
         const bundleFiles = await vscode.workspace.findFiles("**/*.swbn", "**/node_modules");
 
         if (bundleFiles.length === 0) {

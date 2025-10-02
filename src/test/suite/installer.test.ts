@@ -60,23 +60,23 @@ suite("Installer Test Suite", () => {
         );
     });
 
-    test("getBundle should automatically select bundle when only 1 is available", async () => {
+    test("getBundleFile should automatically select bundle when only 1 is available", async () => {
         const findFilesStub = sandbox
             .stub(vscode.workspace, "findFiles")
             .resolves([vscode.Uri.file("test.swbn")]);
-        const result = await installerVSCodeIntegration.getBundle();
+        const result = await installerVSCodeIntegration.getBundleFile();
         assert.strictEqual(result, vscode.Uri.file("test.swbn").fsPath);
         assert.ok(findFilesStub.calledOnce);
     });
 
-    test("getBundle should show list for multiple bundles", async () => {
+    test("getBundleFile should show list for multiple bundles", async () => {
         const findFilesStub = sandbox
             .stub(vscode.workspace, "findFiles")
             .resolves([vscode.Uri.file("test1.swbn"), vscode.Uri.file("test2.swbn")]);
         const showQuickPickStub = sandbox
             .stub(vscode.window, "showQuickPick")
             .resolves("test2.swbn" as any);
-        const result = await installerVSCodeIntegration.getBundle();
+        const result = await installerVSCodeIntegration.getBundleFile();
         assert.strictEqual(result, "test2.swbn");
         assert.ok(findFilesStub.calledOnce);
         assert.ok(showQuickPickStub.calledOnce);
@@ -146,8 +146,8 @@ suite("Installer Test Suite", () => {
     test("getBundleConfig should return correct information for local .swbn installation", async () => {
         const bundlePath = "/path/to/bundle.swbn";
         const manifestId = "isolated-app://manifest-id";
-        sandbox.stub(InstallerVSCodeIntegration.prototype, "getBundle").resolves(bundlePath);
-        sandbox.stub(InstallerVSCodeIntegration.prototype, "getManifest").resolves(manifestId);
+        sandbox.stub(InstallerVSCodeIntegration.prototype, "getBundleFile").resolves(bundlePath);
+        sandbox.stub(InstallerVSCodeIntegration.prototype, "getManifestId").resolves(manifestId);
         const controller = new InstallerController(context);
 
         const config = await controller.getBundleConfig(true);
@@ -162,9 +162,9 @@ suite("Installer Test Suite", () => {
         const bundlePath = "/path/to/bundle.swbn";
         const manifestId = "isolated-app://manifest-id";
         const httpServer = "http://localhost:8000/bundle.swbn";
-        sandbox.stub(InstallerVSCodeIntegration.prototype, "getBundle").resolves(bundlePath);
-        sandbox.stub(InstallerVSCodeIntegration.prototype, "getManifest").resolves(manifestId);
-        sandbox.stub(InstallerVSCodeIntegration.prototype, "getHttpServer").resolves(httpServer);
+        sandbox.stub(InstallerVSCodeIntegration.prototype, "getBundleFile").resolves(bundlePath);
+        sandbox.stub(InstallerVSCodeIntegration.prototype, "getManifestId").resolves(manifestId);
+        sandbox.stub(InstallerVSCodeIntegration.prototype, "getHttpServerUrl").resolves(httpServer);
         const controller = new InstallerController(context);
 
         const config = await controller.getBundleConfig(false);
