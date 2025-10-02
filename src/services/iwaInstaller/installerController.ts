@@ -57,35 +57,35 @@ export class InstallerController {
     }
 
     public async getDevProxyConfig() {
-        const localhost = await this.vscodeIntegration.askForLocalhostServer();
-        if (localhost === undefined) {
+        const localhostServer = await this.vscodeIntegration.askForLocalhostServer();
+        if (localhostServer === undefined) {
             return;
         }
         return {
-            installUrlOrBundleUrl: localhost,
+            installUrlOrBundleUrl: localhostServer,
             manifestID: this.installerService.generateBundleId(),
         };
     }
 
     public async getBundleConfig(isLocalInstallation: boolean) {
-        const installFile = await this.vscodeIntegration.getBundleFile();
-        if (installFile === undefined) {
+        const bundlePath = await this.vscodeIntegration.getBundlePath();
+        if (bundlePath === undefined) {
             return;
         }
 
-        const manifestID = await this.vscodeIntegration.getManifestId(installFile);
+        const manifestID = await this.vscodeIntegration.getManifestId(bundlePath);
         if (manifestID === undefined) {
             return;
         }
 
         if (isLocalInstallation) {
             return {
-                installUrlOrBundleUrl: `file://${installFile}`,
+                installUrlOrBundleUrl: `file://${bundlePath}`,
                 manifestID: manifestID,
             };
         }
 
-        const httpServerFileUrl = await this.vscodeIntegration.getHttpServerUrl(installFile);
+        const httpServerFileUrl = await this.vscodeIntegration.getHttpServerUrl(bundlePath);
         if (httpServerFileUrl === undefined) {
             return;
         }

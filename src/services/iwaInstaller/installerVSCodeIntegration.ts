@@ -165,7 +165,7 @@ export class InstallerVSCodeIntegration {
         return `isolated-app://${manifestOrigin}`;
     }
 
-    public async getBundleFile(): Promise<string | undefined> {
+    public async getBundlePath(): Promise<string | undefined> {
         const bundleFiles = await vscode.workspace.findFiles("**/*.swbn", "**/node_modules");
 
         if (bundleFiles.length === 0) {
