@@ -29,7 +29,7 @@
                     "name": "Developer Dashboard",
                     "type": "tree"
                 }
-            ]        
+            ]
         },
         "commands": [
             {
@@ -51,6 +51,14 @@
             {
                 "command": "iwa-studio.openBundleExplorer",
                 "title": "IWA Studio: Open Bundle Explorer"
+            },
+            {
+                "command": "iwa-studio.installIwaLocally",
+                "title": "IWA Studio: Launch Chrome and install IWA"
+            },
+            {
+                "command": "iwa-studio.installIwaRemotely",
+                "title": "IWA Studio: Connect to Chrome and install IWA"
             }
         ],
         "configuration": {
@@ -70,6 +78,18 @@
                     "type": "string",
                     "default": "encrypted_key.pem",
                     "description": "The name of your encrypted key. A prompt asking if you want to update this field will be shown everytime you generate a private key."
+                },
+                "iwa-studio.defaultDevServer": {
+                    "type": "string",
+                    "description": "Enter the adress to your localhost development server"
+                },
+                "iwa-studio.chromeRemoteServer": {
+                    "type": "string",
+                    "description": "Adress to your remote Chrome debugging server (for remote installation)"
+                },
+                "iwa-studio.httpServer": {
+                    "type": "number",
+                    "description": "Address to your HTTP server serving .swbn files (for remote installation)"
                 }
             }
         }
@@ -89,6 +109,7 @@
         "test": "xvfb-run -a vscode-test"
     },
     "devDependencies": {
+        "@puppeteer/browsers": "^2.10.10",
         "@types/mocha": "^10.0.10",
         "@types/node": "^20.19.9",
         "@types/shelljs": "^0.8.17",
@@ -110,6 +131,8 @@
     },
     "dependencies": {
         "extract-zip": "^2.0.1",
-        "shelljs": "^0.10.0"
+        "puppeteer-core": "^24.22.3",
+        "shelljs": "^0.10.0",
+        "wbn-sign": "^0.2.4"
     }
 }
