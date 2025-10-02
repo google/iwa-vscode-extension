@@ -109,7 +109,6 @@
         "test": "xvfb-run -a vscode-test"
     },
     "devDependencies": {
-        "@puppeteer/browsers": "^2.10.10",
         "@types/mocha": "^10.0.10",
         "@types/node": "^20.19.9",
         "@types/shelljs": "^0.8.17",
@@ -130,6 +129,7 @@
         "xvfb": "^0.4.0"
     },
     "dependencies": {
+        "@puppeteer/browsers": "^2.10.10",
         "extract-zip": "^2.0.1",
         "puppeteer-core": "^24.22.3",
         "shelljs": "^0.10.0",
