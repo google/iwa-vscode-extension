@@ -31,10 +31,8 @@ suite("Installer Test Suite", () => {
     let sandbox: sinon.SinonSandbox;
 
     suiteSetup(async () => {
-        const extension = vscode.extensions.getExtension("Google.iwa-studio");
-        if (extension) {
-            context = await extension.activate();
-        }
+        await vscode.extensions.getExtension("Google.iwa-studio")?.activate();
+        context = (global as any).ExtensionContext;
         installerService = new InstallerService();
         installerVSCodeIntegration = new InstallerVSCodeIntegration();
         installerController = new InstallerController(context);
