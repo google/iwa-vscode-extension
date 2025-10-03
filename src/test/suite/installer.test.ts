@@ -124,9 +124,8 @@ suite("Installer Test Suite", () => {
             .stub(InstallerVSCodeIntegration.prototype, "askForLocalhostServer")
             .resolves(localhost);
         sandbox.stub(InstallerService.prototype, "generateBundleId").returns(bundleId);
-        const controller = new InstallerController(context);
 
-        const config = await controller.getDevProxyConfig();
+        const config = await installerController.getDevProxyConfig();
 
         assert.deepStrictEqual(config, {
             installUrlOrBundleUrl: localhost,
@@ -138,8 +137,7 @@ suite("Installer Test Suite", () => {
         sandbox
             .stub(InstallerVSCodeIntegration.prototype, "askForLocalhostServer")
             .resolves(undefined);
-        const controller = new InstallerController(context);
-        const config = await controller.getDevProxyConfig();
+        const config = await installerController.getDevProxyConfig();
         assert.strictEqual(config, undefined);
     });
 
@@ -148,9 +146,8 @@ suite("Installer Test Suite", () => {
         const manifestId = "isolated-app://manifest-id";
         sandbox.stub(InstallerVSCodeIntegration.prototype, "getBundlePath").resolves(bundlePath);
         sandbox.stub(InstallerVSCodeIntegration.prototype, "getManifestId").resolves(manifestId);
-        const controller = new InstallerController(context);
 
-        const config = await controller.getBundleConfig(true);
+        const config = await installerController.getBundleConfig(true);
 
         assert.deepStrictEqual(config, {
             installUrlOrBundleUrl: `file://${bundlePath}`,
@@ -165,9 +162,8 @@ suite("Installer Test Suite", () => {
         sandbox.stub(InstallerVSCodeIntegration.prototype, "getBundlePath").resolves(bundlePath);
         sandbox.stub(InstallerVSCodeIntegration.prototype, "getManifestId").resolves(manifestId);
         sandbox.stub(InstallerVSCodeIntegration.prototype, "getHttpServerUrl").resolves(httpServer);
-        const controller = new InstallerController(context);
 
-        const config = await controller.getBundleConfig(false);
+        const config = await installerController.getBundleConfig(false);
 
         assert.deepStrictEqual(config, {
             installUrlOrBundleUrl: httpServer,
@@ -181,11 +177,10 @@ suite("Installer Test Suite", () => {
             .resolves();
         const connectToBrowserStub = sandbox.stub(InstallerService.prototype, "connectToBrowser");
         const sendCommandStub = sandbox.stub(InstallerService.prototype, "sendCommand").resolves();
-        const controller = new InstallerController(context);
         const installUrl = "file:///path/to/bundle.swbn";
         const manifestId = "isolated-app://manifest-id";
 
-        await controller.installIwa(installUrl, manifestId);
+        await installerController.installIwa(installUrl, manifestId);
 
         sinon.assert.calledOnce(launchBrowserStub);
         sinon.assert.notCalled(connectToBrowserStub);
@@ -205,12 +200,11 @@ suite("Installer Test Suite", () => {
             .stub(InstallerService.prototype, "connectToBrowser")
             .resolves();
         const sendCommandStub = sandbox.stub(InstallerService.prototype, "sendCommand").resolves();
-        const controller = new InstallerController(context);
         const installUrl = "http://server/bundle.swbn";
         const manifestId = "isolated-app://manifest-id";
         const remoteUrl = "http://localhost:9222";
 
-        await controller.installIwa(installUrl, manifestId, remoteUrl);
+        await installerController.installIwa(installUrl, manifestId, remoteUrl);
 
         sinon.assert.notCalled(launchBrowserStub);
         sinon.assert.calledOnceWithExactly(connectToBrowserStub, remoteUrl);
