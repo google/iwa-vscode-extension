@@ -79,17 +79,17 @@
                     "default": "encrypted_key.pem",
                     "description": "The name of your encrypted key. A prompt asking if you want to update this field will be shown everytime you generate a private key."
                 },
-                "iwa-studio.devServerAdress": {
+                "iwa-studio.devServerAddress": {
                     "type": "string",
                     "description": "Enter the adress to your localhost development server"
                 },
-                "iwa-studio.chromeRemoteServerAdress": {
+                "iwa-studio.chromeRemoteServerAddress": {
                     "type": "string",
-                    "description": "Adress to your remote Chrome debugging server (for remote installation)"
+                    "description": "Address to your remote Chrome debugging server (for remote installation)"
                 },
-                "iwa-studio.httpServerAdress": {
+                "iwa-studio.httpServerAddress": {
                     "type": "number",
-                    "description": "Adress for the local HTTP server that hosts the Signed Web Bundle (for remote installation)"
+                    "description": "Address for the local HTTP server that hosts the Signed Web Bundle (for remote installation)"
                 }
             }
         }
