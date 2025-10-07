@@ -28,6 +28,10 @@ export class InstallerService {
     }
 
     public async launchBrowser() {
+        const display = process.env.DISPLAY;
+        if(!display){
+            throw new Error("IWA Studio: Display variable is not set, cannot start chrome");
+        }
         this.browser = await puppeteer.launch({
             headless: false,
             args: [
