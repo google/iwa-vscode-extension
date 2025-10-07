@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-const IWA_ALPHABET = "abcdefghijklmnopqrstuvwxyz234567";
+const BASE32_ALPHABET = "abcdefghijklmnopqrstuvwxyz234567";
 
 type BinaryData = ArrayBufferView | ArrayBuffer;
 
@@ -41,14 +41,14 @@ export function base32Encode(data: BinaryData): string {
 
         while (bits >= 5) {
             const index = (value >>> (bits - 5)) & 31;
-            output += IWA_ALPHABET[index];
+            output += BASE32_ALPHABET[index];
             bits -= 5;
         }
     }
 
     if (bits > 0) {
         const index = (value << (5 - bits)) & 31;
-        output += IWA_ALPHABET[index];
+        output += BASE32_ALPHABET[index];
     }
 
     return output;

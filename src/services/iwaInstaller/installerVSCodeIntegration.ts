@@ -128,12 +128,12 @@ export class InstallerVSCodeIntegration {
         localHostServer ? (inputValue = localHostServer) : (inputValue = "http://localhost:PORT");
 
         const localhost = await vscode.window.showInputBox({
-            title: "Input your localhost develompent server",
+            title: "Input your localhost development server",
             value: inputValue,
         });
 
         if (localhost === undefined) {
-            this.showError("No localhost develompent server provided, please try again");
+            this.showError("No localhost development server provided, please try again");
             return;
         }
 
