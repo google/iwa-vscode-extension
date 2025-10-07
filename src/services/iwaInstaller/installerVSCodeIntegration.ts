@@ -66,7 +66,7 @@ export class InstallerVSCodeIntegration {
     
         let inputValue: string;
 
-        remoteServer ? (inputValue = remoteServer) : (inputValue = "http://localhost:PORT/");
+        remoteServer ? (inputValue = remoteServer) : (inputValue = "http://localhost:CHROME_DEBUG_PORT/");
 
         const remoteConnection = await vscode.window.showInputBox({
             value: inputValue,
@@ -100,10 +100,10 @@ export class InstallerVSCodeIntegration {
 
         configHttpServer
             ? (inputValue = `${configHttpServer}/${fileName}`)
-            : (inputValue = `http://localhost:PORT/${fileName}`);
+            : (inputValue = `http://localhost:HTTP_SERVER_PORT/${fileName}`);
         const httpServer = await vscode.window.showInputBox({
             value: inputValue,
-            title: "Input your localhost server sharing your bundle",
+            title: "Input the URL to your .swbn file on localhost server sharing your bundle",
         });
 
         if (httpServer === undefined) {
@@ -125,7 +125,7 @@ export class InstallerVSCodeIntegration {
 
         let inputValue: string;
 
-        localHostServer ? (inputValue = localHostServer) : (inputValue = "http://localhost:PORT");
+        localHostServer ? (inputValue = localHostServer) : (inputValue = "http://localhost:DEV_SERVER_PORT");
 
         const localhost = await vscode.window.showInputBox({
             title: "Input your localhost development server",
