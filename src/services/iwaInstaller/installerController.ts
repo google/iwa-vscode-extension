@@ -26,8 +26,8 @@ export class InstallerController {
 
     constructor(context: vscode.ExtensionContext) {
         this.context = context;
-        this.installerService = new InstallerService();
         this.vscodeIntegration = new InstallerVSCodeIntegration();
+        this.installerService = new InstallerService(this.vscodeIntegration);
     }
 
     public async installIwa(

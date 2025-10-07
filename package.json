@@ -90,6 +90,11 @@
                 "iwa-studio.httpServerAddress": {
                     "type": "number",
                     "description": "Address for the local HTTP server that hosts the Signed Web Bundle (for remote installation)"
+                },
+                "iwa-studio.chromeLaunchArguments": {
+                    "type": "string",
+                    "default": "--enable-features=IsolatedWebApps,IsolatedWebAppDevMode",
+                    "description": "Set your own custom chrome launch argument here (Note: IsolatedWebApps and IsolatedWebAppsDevMode have to stay here)"
                 }
             }
         }

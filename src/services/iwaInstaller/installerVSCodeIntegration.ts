@@ -18,6 +18,7 @@ import * as vscode from "vscode";
 import * as fs from "node:fs/promises";
 import { getBundleId } from "wbn-sign";
 import {
+    CONFIG_CHROME_LAUNCH_ARGS,
     CONFIG_CHROME_REMOTE_URL,
     CONFIG_DEV_SERVER_URL,
     CONFIG_HTTP_SERVER_URL,
@@ -54,6 +55,12 @@ export class InstallerVSCodeIntegration {
     public showWarning(message: string) {
         vscode.window.showWarningMessage(`IWA Studio: ${message}`);
     }
+
+    public getChromeLaunchArgs(){
+        return vscode.workspace
+        .getConfiguration(CONFIG_SECTION)
+        .get<string>(CONFIG_CHROME_LAUNCH_ARGS);
+    }       
 
     public async getRemoteConnection(): Promise<string | undefined> {
         const remoteServer = vscode.workspace

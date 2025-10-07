@@ -33,8 +33,8 @@ suite("Installer Test Suite", () => {
     suiteSetup(async () => {
         await vscode.extensions.getExtension("Google.iwa-studio")?.activate();
         context = (global as any).ExtensionContext;
-        installerService = new InstallerService();
         installerVSCodeIntegration = new InstallerVSCodeIntegration();
+        installerService = new InstallerService(installerVSCodeIntegration);
         installerController = new InstallerController(context);
     });
 

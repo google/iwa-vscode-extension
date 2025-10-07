@@ -34,3 +34,4 @@ export const CONFIG_BUILD_COMMAND = 'buildScript';
 export const CONFIG_DEV_SERVER_URL = "devServerAddress";
 export const CONFIG_CHROME_REMOTE_URL = "chromeRemoteServerAddress";
 export const CONFIG_HTTP_SERVER_URL = "httpServerAddress";
+export const CONFIG_CHROME_LAUNCH_ARGS = "chromeLaunchArguments";

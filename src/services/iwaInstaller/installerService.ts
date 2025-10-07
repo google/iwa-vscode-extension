@@ -17,26 +17,37 @@
 import * as puppeteer from "puppeteer-core";
 import type { ProtocolMapping } from "devtools-protocol/types/protocol-mapping";
 import { base32Encode } from "../../lib/base32";
-
+import { InstallerVSCodeIntegration } from "./installerVSCodeIntegration";
 export class InstallerService {
     private session: Promise<puppeteer.CDPSession> | null;
     private browser: puppeteer.Browser | null;
+    private vscodeIntegration: InstallerVSCodeIntegration;
 
-    constructor() {
+    constructor(vscodeIntegration: InstallerVSCodeIntegration) {
         this.session = null;
         this.browser = null;
+        this.vscodeIntegration = vscodeIntegration;
     }
 
     public async launchBrowser() {
         const display = process.env.DISPLAY;
-        if(!display){
-            throw new Error("IWA Studio: Display variable is not set, cannot start chrome");
+        if(display === undefined){
+            this.vscodeIntegration.showError("DISPLAY variable is not set, cannot launch chrome");
+            return;
         }
+
+        const launchArgs = this.vscodeIntegration.getChromeLaunchArgs();
+
+        if(launchArgs === undefined){
+            this.vscodeIntegration.showError("Chrome launch arguments are not set in settings.", "Open Settings");
+            return;
+        }
+
         this.browser = await puppeteer.launch({
             headless: false,
             args: [
                 "--window-size=800x800",
-                "--enable-features=IsolatedWebApps,IsolatedWebAppDevMode",
+                launchArgs,
             ],
             pipe: true,
             executablePath: puppeteer.executablePath("chrome"),
