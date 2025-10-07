@@ -122,17 +122,42 @@ export class InstallerVSCodeIntegration {
     }
 
     public async askForLocalhostServer(): Promise<string | undefined> {
-        const localHostServer = vscode.workspace
+        let localHostServer = vscode.workspace
             .getConfiguration(CONFIG_SECTION)
             .get<string>(CONFIG_DEV_SERVER_URL);
+            
+        if (localHostServer === undefined || localHostServer.length === 0) {
+            const permission = await vscode.window.showInformationMessage(
+                "Localhost development server not specified in extension settings. Allow reading PORT from .env file?",
+                { modal: true },
+                "Yes",
+                "No"
+            );
 
-        if (localHostServer === undefined) {
-            this.showError("Localhost development server not specified in extension settings", "Open Settings");
+            if (permission === "Yes") {
+                const workspaceFolders = vscode.workspace.workspaceFolders;
+                if (workspaceFolders && workspaceFolders.length > 0) {
+                    const envPath = vscode.Uri.joinPath(workspaceFolders[0].uri, ".env");
+                    try {
+                        const envContent = await vscode.workspace.fs.readFile(envPath);
+                        const envText = Buffer.from(envContent).toString("utf8");
+                        const portMatch = envText.match(/^PORT=(.*)$/m);
+                        if (portMatch && portMatch[1]) {
+                            const port = portMatch[1].trim();
+                            localHostServer = `http://localhost:${port}`;
+
+                            vscode.workspace.getConfiguration(CONFIG_SECTION).update(CONFIG_DEV_SERVER_URL, localHostServer);
+                        } else {
+                            this.showWarning("PORT variable not found in your .env file.");
+                        }
+                    } catch (e) {
+                        this.showWarning(".env file not found in your workspace root.");
+                    }
+                }
+            }
         }
 
-        let inputValue: string;
-
-        localHostServer ? (inputValue = localHostServer) : (inputValue = "http://localhost:DEV_SERVER_PORT");
+        const inputValue = localHostServer ?? "http://localhost:DEV_SERVER_PORT";
 
         const localhost = await vscode.window.showInputBox({
             title: "Input your localhost development server",
