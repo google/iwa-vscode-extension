@@ -94,7 +94,7 @@
                 "iwa-studio.chromeLaunchArguments": {
                     "type": "string",
                     "default": "--enable-features=IsolatedWebApps,IsolatedWebAppDevMode",
-                    "description": "Set your own custom chrome launch argument here (Note: IsolatedWebApps and IsolatedWebAppsDevMode have to stay here)"
+                    "description": "Set your own custom chrome launch arguments here. Use a semicolon (;) to separate multiple arguments. (Note: IsolatedWebApps and IsolatedWebAppsDevMode have to stay here)"
                 }
             }
         }

@@ -45,10 +45,7 @@ export class InstallerService {
 
         this.browser = await puppeteer.launch({
             headless: false,
-            args: [
-                "--window-size=800x800",
-                launchArgs,
-            ],
+            args: ["--window-size=800x800", ...launchArgs.split(";")],
             pipe: true,
             executablePath: puppeteer.executablePath("chrome"),
         });
