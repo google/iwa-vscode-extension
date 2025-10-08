@@ -67,7 +67,7 @@ export class InstallerVSCodeIntegration {
             .getConfiguration(CONFIG_SECTION)
             .get<string>(CONFIG_CHROME_REMOTE_URL);
 
-        if (remoteServer === undefined) {
+        if (remoteServer === undefined || remoteServer.length === 0) {
             this.showError("Chrome remote debugging server not specified in extension settings", "Open Settings");
         }
     
@@ -93,7 +93,7 @@ export class InstallerVSCodeIntegration {
             .getConfiguration(CONFIG_SECTION)
             .get<string>(CONFIG_HTTP_SERVER_URL);
 
-        if (configHttpServer === undefined) {
+        if (configHttpServer === undefined || configHttpServer.length === 0) {
             this.showError("HTTP server not specified in extension settings", "Open Settings");
         }
 
