@@ -91,7 +91,7 @@ async function getBundleIdFromFile(file : vscode.Uri){
   const fileContents = await fs.promises.readFile(file.fsPath);
   const bundleID = getBundleId(fileContents);
 
-  vscode.window.showInformationMessage(`IWA Studio: Bundle ID copied to clipboard! \n\ isolated-app://${bundleID}`);
+  vscode.window.showInformationMessage(`IWA Studio: Bundle ID copied to clipboard! \n isolated-app://${bundleID}`);
   vscode.env.clipboard.writeText(`isolated-app://${bundleID}`);
 };
 
