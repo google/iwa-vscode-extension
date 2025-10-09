@@ -95,7 +95,7 @@ async function getBundleIdFromFile(file : vscode.Uri){
   vscode.env.clipboard.writeText(`isolated-app://${bundleID}`);
 };
 
-export function registerGetBundleIDCommand( context: vscode.ExtensionContext){
+export function registerGetBundleIDCommand(context: vscode.ExtensionContext){
   const bundleIdDisposable = vscode.commands.registerCommand(GET_BUNDLE_ID_COMMAND, (file: vscode.Uri) =>{
     getBundleIdFromFile(file);
   });
